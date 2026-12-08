@@ -1,0 +1,18 @@
+{
+  "id": "bad",
+  "_sport": "nfl",
+  "competitions": [
+    {
+      "status": {
+        "type": {
+          "state": "in"
+        }
+      },
+      "leaders": "nope",
+      "competitors": {
+        "not": "array"
+      }
+    },
+    "not-an-object"
+  ]
+}

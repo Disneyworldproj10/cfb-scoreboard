@@ -1137,6 +1137,11 @@
       flex-direction: column;
       overflow: hidden;
     }
+    /* Author display rules above would otherwise override the hidden attribute. */
+    body.led #rotate-view[hidden],
+    body.led #grid-view[hidden] {
+      display: none !important;
+    }
     body.led footer.note { display: none !important; }
     body.led .brand p { display: none; }
     body.led .brand h1,
@@ -2200,6 +2205,174 @@
     }
 
 
+    /* Stat leaders — live and final only. Headshots sit on the LED cabinet like team logos. */
+    .spot-leaders,
+    .card-leaders {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .leader-line {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+    .leader {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 0;
+    }
+    .leader-shot {
+      position: relative;
+      width: var(--leader-shot, 48px);
+      height: var(--leader-shot, 48px);
+      flex: 0 0 auto;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #101010;
+      border: 2px solid var(--leader-accent, #3a3a3a);
+      box-shadow: 0 0 0 1px #000;
+    }
+    .leader-shot-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      background: #141414;
+    }
+    .leader-shot-img.is-logo,
+    .leader-shot.is-logo-only .leader-shot-img {
+      object-fit: contain;
+      object-position: center;
+      padding: 12%;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.07), transparent 68%), #0c0c0c;
+    }
+    .leader-initials {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      font-family: "VT323", monospace;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: #ffb000;
+    }
+    .leader-shot.show-initials .leader-shot-img { display: none; }
+    .leader-shot.show-initials .leader-initials { display: flex; }
+    .leader-copy {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .leader-name,
+    .leader-meta,
+    .leader-stat {
+      font-family: "VT323", monospace;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .leader-name {
+      color: #f4f4f4;
+      font-size: clamp(16px, 2vh, 28px);
+      letter-spacing: 0.03em;
+    }
+    .leader-meta {
+      display: flex;
+      gap: 5px;
+      align-items: baseline;
+      color: #ffb000;
+      font-size: clamp(14px, 1.6vh, 22px);
+    }
+    .leader-dot { color: #5c6578; }
+    .leader-team-abbr { color: var(--leader-accent, #ffb000); }
+    .leader-stat {
+      color: #d5dbe6;
+      font-size: clamp(14px, 1.6vh, 22px);
+    }
+    .leader-cat {
+      color: #3ecbff;
+      margin-right: 4px;
+    }
+    .spot-leaders {
+      padding: 6px var(--spot-pad, 8px) 2px;
+      border-top: 1px solid #1e3a5f;
+      background: linear-gradient(180deg, rgba(11, 26, 58, 0.55), #000 42%);
+    }
+    .spot-leaders.is-teams .leader-line + .leader-line {
+      border-left: 1px solid #3d5a80;
+      padding-left: 10px;
+      margin-left: 2px;
+    }
+    body.led[data-led-layout="tall"] .spot-leaders.is-game .leader-line,
+    body.led[data-led-layout="tall"] .spot-leaders.is-teams .leader-line {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    body.led[data-led-layout="tall"] .spot-leaders.is-game .leader,
+    body.led[data-led-layout="tall"] .spot-leaders.is-teams .leader {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+    body.led[data-led-layout="tall"] .spot:has(.spot-leaders) .spot-team .led-logo-box,
+    body.led[data-led-layout="tall"] .spot:has(.spot-leaders) .led-logo-box {
+      max-height: 16vh !important;
+      max-width: 38vw !important;
+    }
+    .card-leaders {
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .card-leaders.is-teams { flex-direction: row; align-items: flex-start; }
+    .card-leaders .leader-line {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .card-leaders.is-teams .leader-line { flex: 1 1 0; }
+    .card-leaders.is-teams .leader-line + .leader-line {
+      border-left: 1px solid var(--line-soft);
+      padding-left: 8px;
+    }
+    .card-leaders .leader { flex: 0 0 auto; width: 100%; }
+    .card-leaders .leader-shot { width: 32px; height: 32px; }
+    .card-leaders .leader-name { font-size: 16px; }
+    .card-leaders .leader-meta,
+    .card-leaders .leader-stat { font-size: 14px; }
+    body.led .card-leaders { border-top-color: #1c1c1c; }
+    body.leaders-off .spot-leaders,
+    body.leaders-off .card-leaders { display: none !important; }
+    @media (max-height: 520px) {
+      body.led { --leader-shot: 32px; }
+      body.led .spot-leaders { padding-top: 3px; padding-bottom: 1px; gap: 4px; }
+      body.led .leader-name { font-size: 15px; }
+      body.led .leader-meta,
+      body.led .leader-stat { font-size: 14px; }
+    }
+    @media (min-width: 1400px) and (min-height: 800px) {
+      body.led { --leader-shot: 64px; }
+    }
+
     /* ---- Settings (LED-styled) ---- */
     #settings-btn {
       background: transparent;
@@ -2438,7 +2611,8 @@
       cursor: pointer;
     }
     .settings-hint { color: #777; font-size: 15px; margin: 4px 0 0; }
-    .message-card { grid-column: 1 / -1; }
+    .message-card,
+    .display-card { grid-column: 1 / -1; }
     .msg-fields { display: flex; flex-direction: column; gap: 10px; }
     .msg-fields label {
       display: flex;
@@ -2663,6 +2837,7 @@
     </div>
   </div>
 
+  <script src="leaders.js"></script>
   <script>
     const ESPN_ORIGIN = "https://site.api.espn.com/apis/site/v2/sports";
     const ACC_CONFERENCE_ID = "1";
@@ -2846,6 +3021,7 @@
       catalog: { cfb: { conferences: [], teams: [] }, cbb: { conferences: [], teams: [] }, nfl: { teams: [] }, mlb: { teams: [] } },
       sportErrors: {},
       message: normalizeMessagePref(savedPrefs.message),
+      leadersOn: savedPrefs.leadersOn !== false,
     };
 
     function loadPrefs() {
@@ -2863,6 +3039,7 @@
           filter: state.filter,
           sports: state.sports,
           message: state.message,
+          leadersOn: state.leadersOn,
         }));
       } catch {}
     }
@@ -4431,7 +4608,21 @@
 
     document.addEventListener("error", (e) => {
       const img = e.target;
-      if (!img || !img.classList || !img.classList.contains("led-logo-img")) return;
+      if (!img || !img.classList) return;
+      if (img.classList.contains("leader-shot-img")) {
+        const next = img.getAttribute("data-fallback-src");
+        if (next && !img.dataset.triedFallback) {
+          img.dataset.triedFallback = "1";
+          img.classList.add("is-logo");
+          img.src = next;
+          return;
+        }
+        img.hidden = true;
+        const frame = img.closest(".leader-shot");
+        if (frame) frame.classList.add("show-initials");
+        return;
+      }
+      if (!img.classList.contains("led-logo-img")) return;
       const next = img.getAttribute("data-fallback-src");
       if (next && !img.dataset.triedFallback) {
         img.dataset.triedFallback = "1";
@@ -4671,7 +4862,7 @@
       if (isTop25Game(event) && sportMeta(event).hasTop25) tags.push("Top 25");
 
       return (
-        '<article class="card ' + bucket + '-card">' +
+        '<article class="card ' + bucket + '-card" data-id="' + escapeHtml(gameId(event)) + '">' +
           '<div class="card-top">' +
             '<div class="card-top-left">' +
               '<span class="badge ' + bucket + '">' + badgeText + "</span>" +
@@ -4682,6 +4873,7 @@
             "</div>" +
           "</div>" +
           competitors.map((c) => teamRow(c, possessionId, isFinal, isPre)).join("") +
+          leadersMarkup(event, "card") +
           '<div class="card-foot">' +
             '<span class="play">' + escapeHtml(footLeft) + "</span>" +
             "<span>" + escapeHtml(tags.join(" · ")) + "</span>" +
@@ -5181,6 +5373,7 @@
             "</div>" +
             spotTeamHtml(home, possessionId, isFinal, isPre) +
           "</div>" +
+          leadersMarkup(event, "spot") +
         "</article>"
       );
     }
@@ -5550,6 +5743,7 @@
       const midScores = root.querySelectorAll(".spot-scores > .led-score-slot:not(.spot-dash-slot) > canvas.led-size-score");
       if (midScores[0] && setLedCanvasData(midScores[0], { text: awayScore, color: awayColor, align: "right" })) dirty = true;
       if (midScores[1] && setLedCanvasData(midScores[1], { text: homeScore, color: homeColor, align: "left" })) dirty = true;
+      if (syncLeaders(root, event)) dirty = true;
       if (dirty) paintLedTree(root);
     }
 
@@ -5558,9 +5752,216 @@
       const same = existing && existing.getAttribute("data-id") === gameId(event);
       if (same && !animDir) {
         patchSpotlight(existing, event);
+        noteLeadersVisible(event);
         return;
       }
       mountStageChild(parseHtmlNode(spotlightHtml(event)), animDir);
+      noteLeadersVisible(event);
+    }
+
+    const summaryCache = new Map();
+    const summaryWait = new Set();
+    const summaryQueue = [];
+    let summaryActive = 0;
+    let summaryLastDone = 0;
+    let summaryTimer = null;
+    let leaderObserver = null;
+
+    function cachedSummaryLeaders(event) {
+      const hit = summaryCache.get(gameId(event));
+      if (!hit || !Array.isArray(hit.leaders)) return [];
+      return hit.leaders;
+    }
+
+    function decorateLeaders(rows, event) {
+      const sport = sportOf(event);
+      return (rows || []).map((row) => {
+        const team = Object.assign({ _sport: sport }, row.team || {});
+        let logo = row.logo || "";
+        try {
+          const urls = hiResLogo(team);
+          if (urls.src) logo = urls.src;
+        } catch (e) {}
+        let accent = "#ffb000";
+        try { accent = ledTeamColor(team, "#ffb000"); } catch (e) {}
+        return Object.assign({}, row, { logo: logo, accent: accent });
+      });
+    }
+
+    function visibleLeaderRows(event) {
+      try {
+        if (!state.leadersOn || !window.StatLeaders) return [];
+        return decorateLeaders(StatLeaders.displayLeaders(event, cachedSummaryLeaders(event)), event);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function leadersMarkup(event, variant) {
+      try {
+        if (!window.StatLeaders) return "";
+        return StatLeaders.renderLeadersHtml(visibleLeaderRows(event), variant);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function directLeaderStrip(root) {
+      const want = root.classList.contains("card") ? "card-leaders" : "spot-leaders";
+      for (const el of root.children) {
+        if (el.classList && el.classList.contains(want)) return el;
+      }
+      return null;
+    }
+
+    function syncLeaders(root, event) {
+      if (!root || !event) return false;
+      const card = root.classList.contains("card");
+      const existing = directLeaderStrip(root);
+      let html = "";
+      try { html = leadersMarkup(event, card ? "card" : "spot"); } catch (e) { html = ""; }
+      if (!html) {
+        if (existing) { existing.remove(); return true; }
+        return false;
+      }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      const node = tmp.firstElementChild;
+      if (!node) return false;
+      if (existing && existing.getAttribute("data-sig") === node.getAttribute("data-sig")) return false;
+      if (existing) existing.replaceWith(node);
+      else if (card) {
+        const foot = root.querySelector(".card-foot");
+        if (foot) foot.insertAdjacentElement("beforebegin", node);
+        else root.appendChild(node);
+      } else {
+        const teams = root.querySelector(".spot-teams");
+        if (teams) teams.insertAdjacentElement("afterend", node);
+        else root.appendChild(node);
+      }
+      return true;
+    }
+
+    function summaryUrlFor(event) {
+      const cfg = SPORTS[sportOf(event)];
+      if (!cfg || !cfg.scoreboard) return "";
+      const raw = String((event && event.id) || "");
+      const id = raw.indexOf(":") >= 0 ? raw.slice(raw.lastIndexOf(":") + 1) : raw;
+      if (!id) return "";
+      return cfg.scoreboard.replace(/\/scoreboard\/?$/, "/summary") + "?event=" + encodeURIComponent(id);
+    }
+
+    function paintLeadersFor(gid) {
+      let sel = "[data-id=\"" + gid + "\"]";
+      try { sel = "[data-id=\"" + CSS.escape(gid) + "\"]"; } catch (e) {}
+      document.querySelectorAll(sel).forEach((root) => {
+        if (!root.classList.contains("spot") && !root.classList.contains("card")) return;
+        const ev = state.events.find((item) => gameId(item) === gid);
+        if (ev) syncLeaders(root, ev);
+      });
+    }
+
+    function pumpSummary() {
+      if (summaryActive >= 1) return;
+      if (!summaryQueue.length) return;
+      const gap = window.StatLeaders ? StatLeaders.SUMMARY_GAP_MS : 400;
+      const wait = window.StatLeaders ? StatLeaders.summaryDelay(summaryLastDone, Date.now(), gap) : 0;
+      if (wait > 0) {
+        if (!summaryTimer) {
+          summaryTimer = setTimeout(() => {
+            summaryTimer = null;
+            pumpSummary();
+          }, wait);
+        }
+        return;
+      }
+      const gid = summaryQueue.shift();
+      summaryActive++;
+      const event = state.events.find((item) => gameId(item) === gid);
+      const finish = () => {
+        summaryActive--;
+        summaryLastDone = Date.now();
+        summaryWait.delete(gid);
+        pumpSummary();
+      };
+      const hasBoard = !!(event && window.StatLeaders && StatLeaders.fromScoreboard(event).length);
+      if (!event || !state.leadersOn || !window.StatLeaders || !StatLeaders.isLiveOrFinal(event) || hasBoard) {
+        const prev = summaryCache.get(gid);
+        if (prev && prev.pending) {
+          summaryCache.set(gid, {
+            pending: false,
+            at: prev.at || 0,
+            leaders: Array.isArray(prev.leaders) ? prev.leaders : [],
+            error: !!prev.error
+          });
+        }
+        finish();
+        return;
+      }
+      const url = summaryUrlFor(event);
+      if (!url) { finish(); return; }
+      const opts = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? { signal: AbortSignal.timeout(12000) } : {};
+      fetch(url, opts).then((res) => {
+        if (!res.ok) throw new Error("summary " + res.status);
+        return res.json();
+      }).then((data) => {
+        let leaders = [];
+        try { leaders = StatLeaders.fromSummary(data, event); } catch (e) { leaders = []; }
+        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: leaders, error: false });
+        if (state.leadersOn) paintLeadersFor(gid);
+      }).catch(() => {
+        const prev = summaryCache.get(gid);
+        const keep = prev && Array.isArray(prev.leaders) ? prev.leaders : [];
+        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: keep, error: true });
+      }).finally(finish);
+    }
+
+    function noteLeadersVisible(event) {
+      try {
+        if (!event || !state.leadersOn || !window.StatLeaders) return;
+        if (!StatLeaders.sportUsesSummary(sportOf(event))) return;
+        if (!StatLeaders.isLiveOrFinal(event)) return;
+        if (StatLeaders.fromScoreboard(event).length) return;
+        const gid = gameId(event);
+        if (!gid || summaryWait.has(gid)) return;
+        if (!StatLeaders.shouldFetchSummary(summaryCache.get(gid), Date.now(), statusBucket(event))) return;
+        const prev = summaryCache.get(gid);
+        summaryWait.add(gid);
+        summaryCache.set(gid, {
+          pending: true,
+          at: prev && prev.at ? prev.at : 0,
+          leaders: prev && Array.isArray(prev.leaders) ? prev.leaders : [],
+          error: false
+        });
+        summaryQueue.push(gid);
+        pumpSummary();
+      } catch (e) {}
+    }
+
+    function observeLeaderCards() {
+      if (typeof IntersectionObserver !== "function") return;
+      if (!leaderObserver) {
+        leaderObserver = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            const id = en.target.getAttribute("data-id");
+            const ev = state.events.find((item) => gameId(item) === id);
+            if (ev) noteLeadersVisible(ev);
+          });
+        }, { root: null, rootMargin: "160px", threshold: 0.05 });
+      }
+      leaderObserver.disconnect();
+      if (state.view !== "grid" || !state.leadersOn) return;
+      document.querySelectorAll("#grid-view .card[data-id]").forEach((el) => leaderObserver.observe(el));
+    }
+
+    function setLeadersEnabled(on) {
+      state.leadersOn = !!on;
+      savePrefs();
+      document.body.classList.toggle("leaders-off", !state.leadersOn);
+      if (!state.leadersOn) summaryQueue.length = 0;
+      if (state.view === "rotate") showResolvedSpotlight(0);
+      else renderGrid();
     }
 
 
@@ -5839,10 +6240,12 @@
           titles[key] + " (" + list.length + ")</h2>" +
           '<div class="grid">' + list.map(cardHtml).join("") + "</div></section>";
       }
-      if (gridView.dataset.gridSig === html) return;
-      gridView.dataset.gridSig = html;
-      gridView.innerHTML = html;
-      paintLedTreeAfterLayout(gridView);
+      if (gridView.dataset.gridSig !== html) {
+        gridView.dataset.gridSig = html;
+        gridView.innerHTML = html;
+        paintLedTreeAfterLayout(gridView);
+      }
+      observeLeaderCards();
     }
 
     function applyViewMode() {
@@ -6352,11 +6755,27 @@
       return f.logo ? '<img src="' + escapeHtml(f.logo) + '" alt="">' : "";
     }
 
+    function displayCardHtml() {
+      const on = state.leadersOn !== false;
+      return '<section class="sport-card display-card">' +
+        '<div class="sport-card-head"><h3>STAT LEADERS</h3>' +
+        '<label class="led-toggle"><input type="checkbox" id="leaders-enabled"' + (on ? " checked" : "") + '><span></span></label></div>' +
+        '<p class="settings-hint">Live and final games show passing, rushing, and receiving leaders, or points, rebounds, and assists for each team. Pregame games keep the strip hidden. A missing headshot uses the team logo.</p>' +
+        '</section>';
+    }
+
+    function bindDisplaySettings() {
+      const inp = document.getElementById("leaders-enabled");
+      if (!inp) return;
+      inp.addEventListener("change", () => setLeadersEnabled(inp.checked));
+    }
+
     function renderSettings() {
       if (!settingsBody) return;
-      settingsBody.innerHTML = SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + messageCardHtml();
+      settingsBody.innerHTML = displayCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + messageCardHtml();
       bindSettings();
       bindMessageSettings();
+      bindDisplaySettings();
     }
 
     function messageCardHtml() {
@@ -6647,6 +7066,7 @@
     document.body.classList.toggle("week-hidden", !enabledSportIds().includes("cfb"));
     enabledSportIds().forEach((id) => { ensureCatalog(id); });
 
+    document.body.classList.toggle("leaders-off", !state.leadersOn);
     applyViewMode();
     setPaused(false);
     load(true).then(() => {
