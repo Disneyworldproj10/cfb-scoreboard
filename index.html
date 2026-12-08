@@ -1427,8 +1427,10 @@
       border: 1px solid #222;
       padding: 6px 10px;
       justify-content: flex-start;
-      /* Overlay the ticker, not the score digits. */
+      /* Stay inside the ticker band so the bar cannot cover the leader cards. */
+      height: var(--ticker-h, 56px);
       max-height: var(--ticker-h, 56px);
+      overflow: hidden;
       box-sizing: border-box;
     }
     body.led .rot-progress {
@@ -1847,7 +1849,9 @@
         left: max(8px, env(safe-area-inset-left, 0px));
         right: max(8px, env(safe-area-inset-right, 0px));
         bottom: env(safe-area-inset-bottom, 0px);
+        height: calc(var(--ticker-h) + env(safe-area-inset-bottom, 0px));
         max-height: calc(var(--ticker-h) + env(safe-area-inset-bottom, 0px));
+        overflow: hidden;
         padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
       }
       body.led .rot-progress {
@@ -1863,7 +1867,16 @@
     body.led .wrap > .cabinet-grid { z-index: 0; border-radius: 0; }
     body.led #board { position: relative; z-index: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; }
     body.led.view-grid #grid-view { flex: 1; min-height: 0; overflow: auto; position: relative; z-index: 1; }
-    body.led .led-ticker { z-index: 2; }
+    body.led .led-ticker {
+      z-index: 5;
+      flex: 0 0 var(--ticker-h, 56px);
+      height: var(--ticker-h, 56px);
+      background: #000;
+      position: relative;
+    }
+    body.led #board {
+      z-index: 1;
+    }
 
     .vh {
       position: absolute;
@@ -2334,51 +2347,60 @@
       -webkit-box-orient: vertical;
     }
     .spot-leaders {
-      padding: 8px var(--spot-pad, 8px) 4px;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      padding: 8px var(--spot-pad, 8px) 20px;
     }
     .spot-leaders.is-all .leader.is-team-start { margin-left: 6px; }
     .spot-leaders.is-teams.is-all { --leader-card-h: clamp(118px, 16vh, 164px); }
     .spot-leaders.is-teams.is-all .leader-shot { flex-basis: 34%; }
     .spot-leaders.is-teams.is-all .leader-name { font-size: clamp(13px, 1.7vh, 18px); }
     .spot-leaders.is-teams.is-all .leader-copy { padding: 6px 8px; gap: 2px; }
+    body.led .spot:has(.spot-leaders) {
+      /* Keep the headshots in the score area, above the ticker. */
+      padding-bottom: 18px;
+      box-sizing: border-box;
+    }
     .spot-leaders.is-cycling .leader-stage {
       display: block;
       position: relative;
       height: var(--leader-card-h);
+      overflow: hidden;
     }
     .spot-leaders.is-cycling .leader {
       position: absolute;
       inset: 0;
       width: auto;
+      height: 100%;
       opacity: 0;
-      transform: translateX(28px);
+      visibility: hidden;
+      transform: none;
       pointer-events: none;
-      transition: opacity 0.48s ease, transform 0.48s ease;
+      transition: none;
     }
+    .spot-leaders.is-cycling .leader-stage { background: #07090d; }
     .spot-leaders.is-cycling .leader.is-on {
       opacity: 1;
-      transform: none;
+      visibility: visible;
       z-index: 1;
       pointer-events: auto;
+      transition: opacity 0.42s ease;
     }
-    .spot-leaders.is-cycling .leader.is-leaving {
+    /* Fade the current card all the way out before the next one fades in, so the two never share the frame. */
+    .spot-leaders.is-cycling .leader.is-on.is-out,
+    .spot-leaders.is-cycling .leader.is-on.is-in {
       opacity: 0;
-      transform: translateX(-28px);
-      z-index: 0;
+    }
+    .spot-leaders.is-cycling .leader.is-on.is-in {
+      transition: none;
     }
     .spot-leaders.is-cycling {
-      max-height: 0;
       opacity: 0;
-      overflow: hidden;
-      padding-top: 0;
-      padding-bottom: 0;
-      transition: max-height 0.45s ease, opacity 0.45s ease;
+      transition: opacity 0.55s ease;
     }
     .spot-leaders.is-cycling.is-ready {
-      max-height: 340px;
       opacity: 1;
-      padding-top: 8px;
-      padding-bottom: 4px;
     }
     body.led[data-led-layout="tall"] .spot:has(.spot-leaders.is-ready) .spot-team .led-logo-box,
     body.led[data-led-layout="tall"] .spot:has(.spot-leaders.is-ready) .led-logo-box {
@@ -2406,19 +2428,24 @@
       position: absolute;
       inset: 0;
       width: auto;
+      height: 100%;
       opacity: 0;
-      transform: translateX(18px);
-      transition: opacity 0.48s ease, transform 0.48s ease;
+      visibility: hidden;
+      transform: none;
+      transition: none;
     }
+    .card-leaders.is-cycling .leader-stage { background: #07090d; }
     .card-leaders.is-cycling .leader.is-on {
       opacity: 1;
-      transform: none;
+      visibility: visible;
       z-index: 1;
+      transition: opacity 0.42s ease;
     }
-    .card-leaders.is-cycling .leader.is-leaving {
+    .card-leaders.is-cycling .leader.is-on.is-out,
+    .card-leaders.is-cycling .leader.is-on.is-in {
       opacity: 0;
-      transform: translateX(-18px);
     }
+    .card-leaders.is-cycling .leader.is-on.is-in { transition: none; }
     body.led .card-leaders { border-top-color: #1c1c1c; }
     body.leaders-off .spot-leaders,
     body.leaders-off .card-leaders { display: none !important; }
@@ -2431,7 +2458,7 @@
       .spot-leaders { --leader-card-h: clamp(156px, 20vh, 220px); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .leader, .spot-leaders.is-cycling { transition: none; }
+      .leader, .spot-leaders.is-cycling, .leader.is-out { transition: none; }
     }
 
     /* ---- Settings (LED-styled) ---- */
@@ -5938,6 +5965,7 @@
         });
         return;
       }
+      if (root.dataset.fading === "1") return;
       let idx = Number(root.dataset.index || 0);
       if (!Number.isFinite(idx) || idx < 0 || idx >= cards.length) idx = 0;
       root.dataset.index = String(idx);
@@ -5954,6 +5982,28 @@
       if (!root) return;
       root.classList.add("is-ready");
       if (!root.dataset.readyAt) root.dataset.readyAt = String(Date.now());
+      requestAnimationFrame(() => seatLeadersAboveTicker());
+    }
+
+    function seatLeadersAboveTicker(pass) {
+      const ticker = document.querySelector(".led-ticker");
+      if (!ticker) return;
+      const limit = ticker.getBoundingClientRect().top - 22;
+      let changed = false;
+      document.querySelectorAll(".spot:not(.spot-pending) .spot-leaders").forEach((strip) => {
+        const stage = strip.querySelector(".leader-stage");
+        if (!stage) return;
+        const overflow = strip.getBoundingClientRect().bottom - limit;
+        if (overflow <= 1) return;
+        const next = Math.max(84, Math.floor(stage.getBoundingClientRect().height - overflow));
+        const prev = strip.style.getPropertyValue("--leader-card-h");
+        const px = next + "px";
+        if (prev !== px) {
+          strip.style.setProperty("--leader-card-h", px);
+          changed = true;
+        }
+      });
+      if (changed && pass !== 2) requestAnimationFrame(() => seatLeadersAboveTicker(2));
     }
 
     function armLeaderStrip(root) {
@@ -5973,6 +6023,7 @@
       } else {
         markLeaderReady(root);
       }
+      requestAnimationFrame(() => seatLeadersAboveTicker());
     }
 
     function refreshLeaderModes() {
@@ -5987,12 +6038,30 @@
       });
     }
 
+    const LEADER_FADE_MS = 420;
+    function finishLeaderFade(root, curEl, nextEl, nextIndex) {
+      if (!root.isConnected) return;
+      curEl.classList.remove("is-on", "is-out", "is-in");
+      nextEl.classList.add("is-on", "is-in");
+      nextEl.classList.remove("is-out");
+      nextEl.removeAttribute("aria-hidden");
+      curEl.setAttribute("aria-hidden", "true");
+      void nextEl.offsetWidth;
+      nextEl.classList.remove("is-in");
+      setTimeout(() => {
+        if (!root.isConnected) return;
+        root.dataset.index = String(nextIndex);
+        root.dataset.readyAt = String(Date.now());
+        root.dataset.fading = "0";
+      }, LEADER_FADE_MS);
+    }
     function stepLeaderCards() {
       if (!state.leadersOn) return;
       const dwell = (window.StatLeaders && StatLeaders.LEADER_CARD_MS) || 5000;
       const now = Date.now();
       leaderStrips().forEach((root) => {
         if (!root.classList.contains("is-cycling")) return;
+        if (root.dataset.fading === "1") return;
         if (root.classList.contains("spot-leaders") && !root.classList.contains("is-ready")) return;
         const readyAt = Number(root.dataset.readyAt || 0);
         if (readyAt && now - readyAt < dwell) return;
@@ -6000,16 +6069,13 @@
         if (cards.length < 2) return;
         const cur = Number(root.dataset.index || 0) % cards.length;
         const next = (cur + 1) % cards.length;
-        cards.forEach((el, i) => {
-          const on = i === next;
-          el.classList.toggle("is-leaving", i === cur);
-          el.classList.toggle("is-on", on);
-          if (on) el.classList.remove("is-leaving");
-          if (on) el.removeAttribute("aria-hidden");
-          else el.setAttribute("aria-hidden", "true");
-        });
-        root.dataset.index = String(next);
+        const curEl = cards[cur];
+        const nextEl = cards[next];
+        if (!curEl || !nextEl) return;
+        root.dataset.fading = "1";
         root.dataset.readyAt = String(now);
+        curEl.classList.add("is-out");
+        setTimeout(() => finishLeaderFade(root, curEl, nextEl, next), LEADER_FADE_MS);
       });
     }
 
@@ -6759,6 +6825,7 @@
         paintLedTreeAfterLayout(document);
         startTickerLoop();
         refreshLeaderModes();
+        requestAnimationFrame(() => seatLeadersAboveTicker());
       }, 80);
     }
     applyLedLayout();
