@@ -2450,10 +2450,25 @@
     body.leaders-off .spot-leaders,
     body.leaders-off .card-leaders { display: none !important; }
     @media (max-height: 520px) {
-      .spot-leaders { --leader-card-h: 108px; }
-      .spot-leaders .leader-name { font-size: 16px; }
-      .spot-leaders .leader-stat { font-size: 13px; -webkit-line-clamp: 2; }
+      html:has(body.led),
+      body.led {
+        max-height: 100svh;
+        max-height: 100dvh;
+      }
+      .spot-leaders {
+        --leader-card-h: min(88px, 24svh);
+        padding: 4px max(6px, env(safe-area-inset-right, 0px)) 8px max(6px, env(safe-area-inset-left, 0px));
+      }
+      body.led .spot:has(.spot-leaders) { padding-bottom: 16px; }
+      .spot-leaders .leader-name { font-size: 14px; -webkit-line-clamp: 1; }
+      .spot-leaders .leader-stat { font-size: 12px; -webkit-line-clamp: 2; }
+      .spot-leaders .leader-cat,
+      .spot-leaders .leader-team-abbr { font-size: 8px; }
+      .spot-leaders .leader-shot { flex-basis: 30%; }
+      .spot-leaders .leader-copy { padding: 4px 8px; gap: 2px; }
     }
+    body.leaders-no-room .spot-leaders { display: none !important; }
+    body.leaders-compact .spot-leaders .leader-name { -webkit-line-clamp: 1; }
     @media (min-width: 1400px) and (min-height: 800px) {
       .spot-leaders { --leader-card-h: clamp(156px, 20vh, 220px); }
     }
@@ -3152,8 +3167,13 @@
     }
 
     function viewportSize() {
-      const w = Math.max(1, Math.round(window.innerWidth));
-      const h = Math.max(1, Math.round(window.innerHeight));
+      const vv = window.visualViewport;
+      const iw = Math.max(1, Math.round(window.innerWidth));
+      const ih = Math.max(1, Math.round(window.innerHeight));
+      // visualViewport is the area not covered by the Safari toolbar. If it reports
+      // a larger size than the layout viewport, keep the layout viewport.
+      const w = Math.max(1, Math.round(vv && vv.width ? Math.min(vv.width, iw) : iw));
+      const h = Math.max(1, Math.round(vv && vv.height ? Math.min(vv.height, ih) : ih));
       return { w: w, h: h, dpr: ledDpr(), aspect: w / h };
     }
 
@@ -5946,8 +5966,11 @@
     function leaderStripCycles(root) {
       if (!root) return false;
       if (root.classList.contains("card-leaders")) return true;
+      const { h } = viewportSize();
+      // Short landscape: one low row beside the score, not a tall rotating card.
+      if (h < 520) return false;
       const layout = document.body.getAttribute("data-led-layout") || "";
-      return layout === "tall" || window.innerHeight < 560;
+      return layout === "tall";
     }
 
     function applyLeaderPresentation(root) {
@@ -5978,6 +6001,33 @@
       });
     }
 
+    function layoutLeaderSlot() {
+      const { h } = viewportSize();
+      const body = document.body;
+      if (h >= 520) {
+        body.classList.remove("leaders-compact", "leaders-no-room");
+        document.querySelectorAll(".spot-leaders").forEach((el) => el.style.removeProperty("--leader-card-h"));
+        return;
+      }
+      body.classList.add("leaders-compact");
+      const ticker = document.querySelector(".led-ticker");
+      const spot = document.querySelector(".spot:not(.spot-pending)");
+      const top = spot && spot.querySelector(".spot-top");
+      const tickerTop = ticker ? ticker.getBoundingClientRect().top : h - 36;
+      const topBottom = top ? top.getBoundingClientRect().bottom : Math.round(h * 0.22);
+      const scoreMin = Math.max(68, Math.round(h * 0.30));
+      const forCard = Math.floor(tickerTop - 14 - topBottom - scoreMin);
+      if (forCard < 60) {
+        body.classList.add("leaders-no-room");
+        return;
+      }
+      body.classList.remove("leaders-no-room");
+      const cardH = Math.max(60, Math.min(92, forCard));
+      document.querySelectorAll(".spot-leaders").forEach((el) => {
+        el.style.setProperty("--leader-card-h", cardH + "px");
+      });
+    }
+
     function markLeaderReady(root) {
       if (!root) return;
       root.classList.add("is-ready");
@@ -5995,7 +6045,12 @@
         if (!stage) return;
         const overflow = strip.getBoundingClientRect().bottom - limit;
         if (overflow <= 1) return;
-        const next = Math.max(84, Math.floor(stage.getBoundingClientRect().height - overflow));
+        const next = Math.floor(stage.getBoundingClientRect().height - overflow);
+        if (next < 60) {
+          document.body.classList.add("leaders-no-room");
+          return;
+        }
+        document.body.classList.remove("leaders-no-room");
         const prev = strip.style.getPropertyValue("--leader-card-h");
         const px = next + "px";
         if (prev !== px) {
@@ -6008,6 +6063,7 @@
 
     function armLeaderStrip(root) {
       if (!root || root.dataset.armed === "1") return;
+      layoutLeaderSlot();
       root.dataset.armed = "1";
       applyLeaderPresentation(root);
       if (root.classList.contains("spot-leaders") && root.classList.contains("is-cycling")) {
@@ -6825,12 +6881,17 @@
         paintLedTreeAfterLayout(document);
         startTickerLoop();
         refreshLeaderModes();
-        requestAnimationFrame(() => seatLeadersAboveTicker());
+        requestAnimationFrame(() => {
+          layoutLeaderSlot();
+          refreshLeaderModes();
+          seatLeadersAboveTicker();
+        });
       }, 80);
     }
     applyLedLayout();
     window.addEventListener("resize", scheduleLedRepaint);
     window.visualViewport?.addEventListener("resize", scheduleLedRepaint);
+    window.visualViewport?.addEventListener("scroll", scheduleLedRepaint);
     window.addEventListener("orientationchange", () => {
       applyLedLayout();
       scheduleLedRepaint();
