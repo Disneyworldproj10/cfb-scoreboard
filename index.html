@@ -2205,59 +2205,58 @@
     }
 
 
-    /* Stat leaders — live and final only. Headshots sit on the LED cabinet like team logos. */
+    /* Stat leader cards. Desktop shows every leader; a phone rotates one full card at a time. */
     .spot-leaders,
     .card-leaders {
+      --leader-card-h: clamp(132px, 18vh, 196px);
       flex: 0 0 auto;
-      display: flex;
-      gap: 8px;
       min-width: 0;
       width: 100%;
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
-    .leader-line {
+    .leader-stage {
       display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
+      gap: 10px;
+      width: 100%;
       min-width: 0;
-      flex: 1 1 0;
+      align-items: stretch;
     }
     .leader {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
       flex: 1 1 0;
+      min-width: 0;
+      height: var(--leader-card-h);
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
     }
     .leader-shot {
       position: relative;
-      width: var(--leader-shot, 48px);
-      height: var(--leader-shot, 48px);
-      flex: 0 0 auto;
-      border-radius: 50%;
+      flex: 0 0 42%;
+      height: 100%;
       overflow: hidden;
-      background: #101010;
-      border: 2px solid var(--leader-accent, #3a3a3a);
-      box-shadow: 0 0 0 1px #000;
+      background: #101216;
     }
     .leader-shot-img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 18%;
-      background: #141414;
+      object-position: center 12%;
+      background: #14161c;
     }
     .leader-shot-img.is-logo,
     .leader-shot.is-logo-only .leader-shot-img {
       object-fit: contain;
       object-position: center;
-      padding: 12%;
+      padding: 14%;
       box-sizing: border-box;
-      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.07), transparent 68%), #0c0c0c;
+      background:
+        radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--leader-wash, #ffb000) 28%, #101216), #101216 72%);
     }
     .leader-initials {
       display: none;
@@ -2265,112 +2264,174 @@
       inset: 0;
       align-items: center;
       justify-content: center;
-      font-family: "VT323", monospace;
-      font-size: 18px;
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 4vh, 40px);
       letter-spacing: 0.04em;
-      color: #ffb000;
+      color: var(--leader-accent, #ffb000);
     }
     .leader-shot.show-initials .leader-shot-img { display: none; }
     .leader-shot.show-initials .leader-initials { display: flex; }
+    .leader-accent {
+      flex: 0 0 6px;
+      background: var(--leader-accent, #ffb000);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--leader-accent, #ffb000) 50%, transparent);
+    }
     .leader-copy {
       min-width: 0;
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px 8px 12px;
+      background:
+        linear-gradient(100deg, color-mix(in srgb, var(--leader-wash, #ffb000) 22%, #07090d), #07090d 72%);
     }
-    .leader-name,
-    .leader-meta,
-    .leader-stat {
-      font-family: "VT323", monospace;
-      line-height: 1.05;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .leader-name {
-      color: #f4f4f4;
-      font-size: clamp(16px, 2vh, 28px);
-      letter-spacing: 0.03em;
-    }
-    .leader-meta {
+    .leader-kicker {
       display: flex;
-      gap: 5px;
       align-items: baseline;
-      color: #ffb000;
-      font-size: clamp(14px, 1.6vh, 22px);
-    }
-    .leader-dot { color: #5c6578; }
-    .leader-team-abbr { color: var(--leader-accent, #ffb000); }
-    .leader-stat {
-      color: #d5dbe6;
-      font-size: clamp(14px, 1.6vh, 22px);
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
     }
     .leader-cat {
-      color: #3ecbff;
-      margin-right: 4px;
+      font-family: "Press Start 2P", "Silkscreen", monospace;
+      font-size: clamp(8px, 1.1vh, 11px);
+      letter-spacing: 0.14em;
+      color: var(--leader-accent, #3ecbff);
+      line-height: 1.3;
+    }
+    .leader-team-abbr {
+      font-family: "Press Start 2P", "Silkscreen", monospace;
+      font-size: clamp(8px, 1vh, 10px);
+      letter-spacing: 0.08em;
+      color: #d5dbe6;
+      flex: 0 0 auto;
+    }
+    .leader-name {
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 800;
+      font-size: clamp(16px, 2.4vh, 30px);
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+      color: #f7f8fb;
+      text-transform: uppercase;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .leader-stat {
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 650;
+      font-size: clamp(13px, 1.8vh, 20px);
+      line-height: 1.15;
+      color: #d7deea;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
     }
     .spot-leaders {
-      padding: 6px var(--spot-pad, 8px) 2px;
-      border-top: 1px solid #1e3a5f;
-      background: linear-gradient(180deg, rgba(11, 26, 58, 0.55), #000 42%);
+      padding: 8px var(--spot-pad, 8px) 4px;
     }
-    .spot-leaders.is-teams .leader-line + .leader-line {
-      border-left: 1px solid #3d5a80;
-      padding-left: 10px;
-      margin-left: 2px;
+    .spot-leaders.is-all .leader.is-team-start { margin-left: 6px; }
+    .spot-leaders.is-teams.is-all { --leader-card-h: clamp(118px, 16vh, 164px); }
+    .spot-leaders.is-teams.is-all .leader-shot { flex-basis: 34%; }
+    .spot-leaders.is-teams.is-all .leader-name { font-size: clamp(13px, 1.7vh, 18px); }
+    .spot-leaders.is-teams.is-all .leader-copy { padding: 6px 8px; gap: 2px; }
+    .spot-leaders.is-cycling .leader-stage {
+      display: block;
+      position: relative;
+      height: var(--leader-card-h);
     }
-    body.led[data-led-layout="tall"] .spot-leaders.is-game .leader-line,
-    body.led[data-led-layout="tall"] .spot-leaders.is-teams .leader-line {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 5px;
+    .spot-leaders.is-cycling .leader {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      opacity: 0;
+      transform: translateX(28px);
+      pointer-events: none;
+      transition: opacity 0.48s ease, transform 0.48s ease;
     }
-    body.led[data-led-layout="tall"] .spot-leaders.is-game .leader,
-    body.led[data-led-layout="tall"] .spot-leaders.is-teams .leader {
-      flex: 0 0 auto;
-      width: 100%;
+    .spot-leaders.is-cycling .leader.is-on {
+      opacity: 1;
+      transform: none;
+      z-index: 1;
+      pointer-events: auto;
     }
-    body.led[data-led-layout="tall"] .spot:has(.spot-leaders) .spot-team .led-logo-box,
-    body.led[data-led-layout="tall"] .spot:has(.spot-leaders) .led-logo-box {
-      max-height: 16vh !important;
-      max-width: 38vw !important;
+    .spot-leaders.is-cycling .leader.is-leaving {
+      opacity: 0;
+      transform: translateX(-28px);
+      z-index: 0;
+    }
+    .spot-leaders.is-cycling {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding-top: 0;
+      padding-bottom: 0;
+      transition: max-height 0.45s ease, opacity 0.45s ease;
+    }
+    .spot-leaders.is-cycling.is-ready {
+      max-height: 340px;
+      opacity: 1;
+      padding-top: 8px;
+      padding-bottom: 4px;
+    }
+    body.led[data-led-layout="tall"] .spot:has(.spot-leaders.is-ready) .spot-team .led-logo-box,
+    body.led[data-led-layout="tall"] .spot:has(.spot-leaders.is-ready) .led-logo-box {
+      max-height: 15vh !important;
+      max-width: 36vw !important;
     }
     .card-leaders {
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 2px;
+      --leader-card-h: 96px;
+      margin-top: 4px;
       padding-top: 8px;
       border-top: 1px solid var(--line-soft);
     }
-    .card-leaders.is-teams { flex-direction: row; align-items: flex-start; }
-    .card-leaders .leader-line {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 4px;
+    .card-leaders .leader-cat,
+    .card-leaders .leader-team-abbr { font-size: 8px; }
+    .card-leaders .leader-name { font-size: 16px; -webkit-line-clamp: 1; }
+    .card-leaders .leader-stat { font-size: 13px; -webkit-line-clamp: 2; }
+    .card-leaders .leader-copy { padding: 6px 8px; gap: 2px; }
+    .card-leaders .leader-accent { flex-basis: 4px; }
+    .card-leaders.is-cycling .leader-stage {
+      display: block;
+      position: relative;
+      height: var(--leader-card-h);
     }
-    .card-leaders.is-teams .leader-line { flex: 1 1 0; }
-    .card-leaders.is-teams .leader-line + .leader-line {
-      border-left: 1px solid var(--line-soft);
-      padding-left: 8px;
+    .card-leaders.is-cycling .leader {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 0.48s ease, transform 0.48s ease;
     }
-    .card-leaders .leader { flex: 0 0 auto; width: 100%; }
-    .card-leaders .leader-shot { width: 32px; height: 32px; }
-    .card-leaders .leader-name { font-size: 16px; }
-    .card-leaders .leader-meta,
-    .card-leaders .leader-stat { font-size: 14px; }
+    .card-leaders.is-cycling .leader.is-on {
+      opacity: 1;
+      transform: none;
+      z-index: 1;
+    }
+    .card-leaders.is-cycling .leader.is-leaving {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
     body.led .card-leaders { border-top-color: #1c1c1c; }
     body.leaders-off .spot-leaders,
     body.leaders-off .card-leaders { display: none !important; }
     @media (max-height: 520px) {
-      body.led { --leader-shot: 32px; }
-      body.led .spot-leaders { padding-top: 3px; padding-bottom: 1px; gap: 4px; }
-      body.led .leader-name { font-size: 15px; }
-      body.led .leader-meta,
-      body.led .leader-stat { font-size: 14px; }
+      .spot-leaders { --leader-card-h: 108px; }
+      .spot-leaders .leader-name { font-size: 16px; }
+      .spot-leaders .leader-stat { font-size: 13px; -webkit-line-clamp: 2; }
     }
     @media (min-width: 1400px) and (min-height: 800px) {
-      body.led { --leader-shot: 64px; }
+      .spot-leaders { --leader-card-h: clamp(156px, 20vh, 220px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .leader, .spot-leaders.is-cycling { transition: none; }
     }
 
     /* ---- Settings (LED-styled) ---- */
@@ -4610,15 +4671,16 @@
       const img = e.target;
       if (!img || !img.classList) return;
       if (img.classList.contains("leader-shot-img")) {
+        const frame = img.closest(".leader-shot");
         const next = img.getAttribute("data-fallback-src");
         if (next && !img.dataset.triedFallback) {
           img.dataset.triedFallback = "1";
           img.classList.add("is-logo");
+          if (frame) frame.classList.add("is-logo-only");
           img.src = next;
           return;
         }
         img.hidden = true;
-        const frame = img.closest(".leader-shot");
         if (frame) frame.classList.add("show-initials");
         return;
       }
@@ -5752,10 +5814,12 @@
       const same = existing && existing.getAttribute("data-id") === gameId(event);
       if (same && !animDir) {
         patchSpotlight(existing, event);
+        armNewLeaderStrips(existing);
         noteLeadersVisible(event);
         return;
       }
       mountStageChild(parseHtmlNode(spotlightHtml(event)), animDir);
+      armNewLeaderStrips(stageEl);
       noteLeadersVisible(event);
     }
 
@@ -5829,6 +5893,7 @@
       const node = tmp.firstElementChild;
       if (!node) return false;
       if (existing && existing.getAttribute("data-sig") === node.getAttribute("data-sig")) return false;
+      if (existing && existing.dataset.index) node.dataset.index = existing.dataset.index;
       if (existing) existing.replaceWith(node);
       else if (card) {
         const foot = root.querySelector(".card-foot");
@@ -5839,7 +5904,125 @@
         if (teams) teams.insertAdjacentElement("afterend", node);
         else root.appendChild(node);
       }
+      armLeaderStrip(node);
       return true;
+    }
+
+    function leaderStrips() {
+      return document.querySelectorAll(".spot-leaders, .card-leaders");
+    }
+
+    function leaderCards(root) {
+      return root ? [...root.querySelectorAll(".leader-stage > .leader")] : [];
+    }
+
+    function leaderStripCycles(root) {
+      if (!root) return false;
+      if (root.classList.contains("card-leaders")) return true;
+      const layout = document.body.getAttribute("data-led-layout") || "";
+      return layout === "tall" || window.innerHeight < 560;
+    }
+
+    function applyLeaderPresentation(root) {
+      if (!root) return;
+      const cards = leaderCards(root);
+      const cycle = leaderStripCycles(root);
+      root.classList.toggle("is-cycling", cycle);
+      root.classList.toggle("is-all", !cycle);
+      if (!cards.length) return;
+      if (!cycle) {
+        cards.forEach((el) => {
+          el.classList.add("is-on");
+          el.classList.remove("is-leaving");
+          el.removeAttribute("aria-hidden");
+        });
+        return;
+      }
+      let idx = Number(root.dataset.index || 0);
+      if (!Number.isFinite(idx) || idx < 0 || idx >= cards.length) idx = 0;
+      root.dataset.index = String(idx);
+      cards.forEach((el, i) => {
+        const on = i === idx;
+        el.classList.toggle("is-on", on);
+        if (on) el.classList.remove("is-leaving");
+        if (on) el.removeAttribute("aria-hidden");
+        else el.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    function markLeaderReady(root) {
+      if (!root) return;
+      root.classList.add("is-ready");
+      if (!root.dataset.readyAt) root.dataset.readyAt = String(Date.now());
+    }
+
+    function armLeaderStrip(root) {
+      if (!root || root.dataset.armed === "1") return;
+      root.dataset.armed = "1";
+      applyLeaderPresentation(root);
+      if (root.classList.contains("spot-leaders") && root.classList.contains("is-cycling")) {
+        root.classList.remove("is-ready");
+        delete root.dataset.readyAt;
+        const token = String(Date.now()) + ":" + Math.random().toString(36).slice(2);
+        root.dataset.arm = token;
+        const wait = (window.StatLeaders && StatLeaders.LEADER_REVEAL_MS) || 2800;
+        setTimeout(() => {
+          if (!root.isConnected || root.dataset.arm !== token) return;
+          markLeaderReady(root);
+        }, wait);
+      } else {
+        markLeaderReady(root);
+      }
+    }
+
+    function refreshLeaderModes() {
+      leaderStrips().forEach((root) => {
+        const wasCycling = root.classList.contains("is-cycling");
+        applyLeaderPresentation(root);
+        const cycling = root.classList.contains("is-cycling");
+        if (cycling && root.classList.contains("spot-leaders") && !wasCycling && !root.classList.contains("is-ready")) {
+          armLeaderStrip(root);
+        }
+        if (!cycling) markLeaderReady(root);
+      });
+    }
+
+    function stepLeaderCards() {
+      if (!state.leadersOn) return;
+      const dwell = (window.StatLeaders && StatLeaders.LEADER_CARD_MS) || 5000;
+      const now = Date.now();
+      leaderStrips().forEach((root) => {
+        if (!root.classList.contains("is-cycling")) return;
+        if (root.classList.contains("spot-leaders") && !root.classList.contains("is-ready")) return;
+        const readyAt = Number(root.dataset.readyAt || 0);
+        if (readyAt && now - readyAt < dwell) return;
+        const cards = leaderCards(root);
+        if (cards.length < 2) return;
+        const cur = Number(root.dataset.index || 0) % cards.length;
+        const next = (cur + 1) % cards.length;
+        cards.forEach((el, i) => {
+          const on = i === next;
+          el.classList.toggle("is-leaving", i === cur);
+          el.classList.toggle("is-on", on);
+          if (on) el.classList.remove("is-leaving");
+          if (on) el.removeAttribute("aria-hidden");
+          else el.setAttribute("aria-hidden", "true");
+        });
+        root.dataset.index = String(next);
+        root.dataset.readyAt = String(now);
+      });
+    }
+
+    function armNewLeaderStrips(scope) {
+      const root = scope || document;
+      if (!root.querySelectorAll) return;
+      root.querySelectorAll(".spot-leaders, .card-leaders").forEach((el) => armLeaderStrip(el));
+    }
+
+    let leaderCycleTimer = null;
+    function startLeaderCycle() {
+      if (leaderCycleTimer) return;
+      leaderCycleTimer = setInterval(stepLeaderCards, 1000);
     }
 
     function summaryUrlFor(event) {
@@ -6245,6 +6428,7 @@
         gridView.innerHTML = html;
         paintLedTreeAfterLayout(gridView);
       }
+      armNewLeaderStrips(gridView);
       observeLeaderCards();
     }
 
@@ -6574,6 +6758,7 @@
         applyLedLayout();
         paintLedTreeAfterLayout(document);
         startTickerLoop();
+        refreshLeaderModes();
       }, 80);
     }
     applyLedLayout();
@@ -6760,7 +6945,7 @@
       return '<section class="sport-card display-card">' +
         '<div class="sport-card-head"><h3>STAT LEADERS</h3>' +
         '<label class="led-toggle"><input type="checkbox" id="leaders-enabled"' + (on ? " checked" : "") + '><span></span></label></div>' +
-        '<p class="settings-hint">Live and final games show passing, rushing, and receiving leaders, or points, rebounds, and assists for each team. Pregame games keep the strip hidden. A missing headshot uses the team logo.</p>' +
+        '<p class="settings-hint">Live and final games show passing, rushing, and receiving leaders, or points, rebounds, and assists. A phone rotates one large card at a time. A desktop shows them side by side. Pregame games keep the cards hidden. A missing headshot uses the team logo.</p>' +
         '</section>';
     }
 
@@ -7067,6 +7252,7 @@
     enabledSportIds().forEach((id) => { ensureCatalog(id); });
 
     document.body.classList.toggle("leaders-off", !state.leadersOn);
+    startLeaderCycle();
     applyViewMode();
     setPaused(false);
     load(true).then(() => {

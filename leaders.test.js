@@ -38,8 +38,22 @@ test("NFL final scoreboard leaders match the live shape", () => {
   const html = Leaders.renderLeadersHtml(rows, "spot");
   assert.match(html, /class="spot-leaders is-game"/);
   assert.match(html, /class="leader-shot-img"/);
+  assert.match(html, /referrerpolicy="no-referrer"/);
+  assert.match(html, /class="leader-accent"/);
   assert.match(html, /data-fallback-src="/);
-  rows.forEach((r) => assert.match(html, new RegExp(r.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))));
+  rows.forEach((r) => {
+    const title = Leaders.leaderTitle(r.position, r.name);
+    assert.match(html, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  });
+  assert.match(html, /data-cat="passingYards"[\s\S]*data-cat="rushingYards"[\s\S]*data-cat="receivingYards"/);
+});
+
+test("leader cards put the position in front of the name", () => {
+  assert.equal(Leaders.leaderTitle("QB", "D. Dampier"), "QB D. DAMPIER");
+  assert.equal(Leaders.leaderTitle("qb", "d. prescott"), "QB D. PRESCOTT");
+  assert.equal(Leaders.leaderTitle("", "C. Lamb"), "C. LAMB");
+  assert.equal(Leaders.LEADER_CARD_MS, 5000);
+  assert.ok(Leaders.LEADER_REVEAL_MS >= 2000 && Leaders.LEADER_REVEAL_MS < Leaders.LEADER_CARD_MS);
 });
 
 test("pregame college football hides season leaders even though ESPN sends them", () => {
@@ -232,7 +246,9 @@ test("rendered leader text is escaped", () => {
   assert.doesNotMatch(html, /<img src=x/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /1 &lt; 2 &amp; 3/);
-  assert.doesNotMatch(html, /--leader-accent/);
+  assert.doesNotMatch(html, /style="[^"]*evil/);
+  assert.match(html, /style="--leader-accent:#ffb000;--leader-wash:#ffb000"/);
+  assert.match(html, /referrerpolicy="no-referrer"/);
   assert.match(html, /data-fallback-src="https:\/\/example.com\/logo.png"/);
 });
 
