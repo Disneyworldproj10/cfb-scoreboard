@@ -28,6 +28,7 @@ Direct ESPN fetches work in the browser (`Access-Control-Allow-Origin: *`). A `p
 - Football scoring celebrations (TOUCHDOWN, FIELD GOAL, and others), queued if several games score. Basketball basket changes do not fire the overlay. An MLB run silently jumps that game to the front.
 - Basketball status shows half and clock; baseball shows inning and outs. A sport with no games (off-season or a failed fetch) shows an LED `NO GAMES` / `ERROR` line.
 - Alerts toggle (on by default) and optional Web Audio sting (off by default)
+- Stat leaders on live and final games: headshot, short name, position, and the stat line. Football shows passing, rushing, and receiving; basketball shows points, rebounds, and assists for each team. Pregame games stay clear of season totals. A missing headshot falls back to the team logo. Toggle in Settings (on by default).
 - Demo: press **T** to simulate a touchdown and field goal, or add `?demo=1`
 
 ## Add to Home Screen (iPhone)

@@ -1,0 +1,147 @@
+{
+  "id": "401873108",
+  "shortName": "DAL @ SEA",
+  "_sport": "nfl",
+  "competitions": [
+    {
+      "id": "401873108",
+      "status": {
+        "type": {
+          "state": "in",
+          "completed": false,
+          "name": "STATUS_IN_PROGRESS",
+          "shortDetail": "4:10 - 4th"
+        }
+      },
+      "competitors": [
+        {
+          "id": "26",
+          "homeAway": "home",
+          "score": "36",
+          "winner": null,
+          "team": {
+            "id": "26",
+            "abbreviation": "SEA",
+            "displayName": "Seattle Seahawks",
+            "shortDisplayName": "Seahawks",
+            "name": "Seahawks",
+            "location": "Seattle",
+            "color": "002a5c",
+            "alternateColor": "69be28",
+            "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png",
+            "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/sea.png"
+          },
+          "leaders": null
+        },
+        {
+          "id": "6",
+          "homeAway": "away",
+          "score": "10",
+          "winner": null,
+          "team": {
+            "id": "6",
+            "abbreviation": "DAL",
+            "displayName": "Dallas Cowboys",
+            "shortDisplayName": "Cowboys",
+            "name": "Cowboys",
+            "location": "Dallas",
+            "color": "002a5c",
+            "alternateColor": "b0b7bc",
+            "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
+            "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/dal.png"
+          },
+          "leaders": null
+        }
+      ],
+      "leaders": [
+        {
+          "name": "passingYards",
+          "displayName": "Passing Leader",
+          "shortDisplayName": "PASS",
+          "abbreviation": "PYDS",
+          "leaders": [
+            {
+              "displayValue": "16/24, 193 YDS, 1 TD, 2 INT",
+              "value": 193.0,
+              "athlete": {
+                "id": "2577417",
+                "fullName": "Dak Prescott",
+                "displayName": "Dak Prescott",
+                "shortName": "D. Prescott",
+                "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2577417.png",
+                "jersey": "4",
+                "position": {
+                  "abbreviation": "QB"
+                },
+                "team": {
+                  "id": "6"
+                }
+              },
+              "team": {
+                "id": "6"
+              }
+            }
+          ]
+        },
+        {
+          "name": "rushingYards",
+          "displayName": "Rushing Leader",
+          "shortDisplayName": "RUSH",
+          "abbreviation": "RYDS",
+          "leaders": [
+            {
+              "displayValue": "23 CAR, 111 YDS, 2 TD",
+              "value": 111.0,
+              "athlete": {
+                "id": "4426385",
+                "fullName": "Zach Charbonnet",
+                "displayName": "Zach Charbonnet",
+                "shortName": "Z. Charbonnet",
+                "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426385.png",
+                "jersey": "26",
+                "position": {
+                  "abbreviation": "RB"
+                },
+                "team": {
+                  "id": "26"
+                }
+              },
+              "team": {
+                "id": "26"
+              }
+            }
+          ]
+        },
+        {
+          "name": "receivingYards",
+          "displayName": "Receiving Leader",
+          "shortDisplayName": "REC",
+          "abbreviation": "RECYDS",
+          "leaders": [
+            {
+              "displayValue": "5 REC, 99 YDS, 1 TD",
+              "value": 99.0,
+              "athlete": {
+                "id": "4241389",
+                "fullName": "CeeDee Lamb",
+                "displayName": "CeeDee Lamb",
+                "shortName": "C. Lamb",
+                "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241389.png",
+                "jersey": "88",
+                "position": {
+                  "abbreviation": "WR"
+                },
+                "team": {
+                  "id": "6"
+                }
+              },
+              "team": {
+                "id": "6"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

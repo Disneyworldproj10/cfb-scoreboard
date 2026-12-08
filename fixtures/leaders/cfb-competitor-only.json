@@ -1,0 +1,45 @@
+{
+  "id": "9990001",
+  "shortName": "SYNTH",
+  "_sport": "cfb",
+  "competitions": [
+    {
+      "status": {
+        "type": {
+          "state": "in",
+          "completed": false,
+          "name": "STATUS_IN_PROGRESS"
+        }
+      },
+      "leaders": [],
+      "competitors": [
+        {
+          "homeAway": "away",
+          "team": {
+            "id": "1",
+            "abbreviation": "AAA",
+            "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/1.png",
+            "color": "003366"
+          },
+          "leaders": [
+            {
+              "name": "passingLeader",
+              "leaders": [
+                {
+                  "displayValue": "200/300, 3000 YDS, 20 TD",
+                  "athlete": {
+                    "shortName": "S. Season",
+                    "position": {
+                      "abbreviation": "QB"
+                    },
+                    "headshot": "https://example.com/season.png"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
