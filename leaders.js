@@ -22,6 +22,8 @@
   var SUMMARY_TTL_LIVE_MS = 90000;
   var SUMMARY_TTL_FINAL_MS = 6 * 60 * 60 * 1000;
   var SUMMARY_TTL_ERROR_MS = 30000;
+  var LEADER_CARD_MS = 5000;
+  var LEADER_REVEAL_MS = 2800;
 
   function sportOf(event) {
     return (event && event._sport) ? String(event._sport) : "";
@@ -373,6 +375,13 @@
     }).join("|");
   }
 
+  function leaderTitle(position, name) {
+    var pos = String(position || "").trim().toUpperCase();
+    var nm = String(name || "").trim().toUpperCase();
+    if (pos && nm) return pos + " " + nm;
+    return nm || pos;
+  }
+
   function initials(name, position) {
     var parts = String(name || "").replace(/\./g, " ").split(/\s+/).filter(Boolean);
     if (parts.length >= 2) return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
@@ -382,35 +391,37 @@
   }
 
   function leaderHtml(l) {
-    var accent = safeHex(l.accent) || safeHex(l.color);
-    var shotStyle = accent ? " style=\"--leader-accent:" + accent + "\"" : "";
+    var wash = safeHex(l.color) || safeHex(l.accent) || "#ffb000";
+    var accent = safeHex(l.accent) || wash;
+    var style = "--leader-accent:" + accent + ";--leader-wash:" + wash;
     var headshot = typeof l.headshot === "string" ? l.headshot.trim() : "";
     var logo = typeof l.logo === "string" ? l.logo.trim() : "";
     var init = initials(l.name, l.position);
     var shotClass = "leader-shot";
     var img = "";
     if (headshot) {
-      img = "<img class=\"leader-shot-img\" alt=\"\" draggable=\"false\" decoding=\"async\" src=\"" + escapeHtml(headshot) + "\"" +
+      img = "<img class=\"leader-shot-img\" alt=\"\" draggable=\"false\" decoding=\"async\" referrerpolicy=\"no-referrer\" src=\"" + escapeHtml(headshot) + "\"" +
         (logo ? " data-fallback-src=\"" + escapeHtml(logo) + "\"" : "") + ">";
     } else if (logo) {
       shotClass += " is-logo-only";
-      img = "<img class=\"leader-shot-img is-logo\" alt=\"\" draggable=\"false\" decoding=\"async\" src=\"" + escapeHtml(logo) + "\">";
+      img = "<img class=\"leader-shot-img is-logo\" alt=\"\" draggable=\"false\" decoding=\"async\" referrerpolicy=\"no-referrer\" src=\"" + escapeHtml(logo) + "\">";
     } else {
       shotClass += " show-initials";
     }
-    var metaBits = [];
-    if (l.position) metaBits.push("<span class=\"leader-pos\">" + escapeHtml(String(l.position).toUpperCase()) + "</span>");
-    if (l.teamAbbr) metaBits.push("<span class=\"leader-team-abbr\">" + escapeHtml(String(l.teamAbbr).toUpperCase()) + "</span>");
-    var meta = metaBits.length ? "<div class=\"leader-meta\">" + metaBits.join("<span class=\"leader-dot\">·</span>") + "</div>" : "";
-    var stat = l.stat ? "<div class=\"leader-stat\"><span class=\"leader-cat\">" + escapeHtml(l.label || "") + "</span> " + escapeHtml(l.stat) + "</div>" : "";
-    var labelBits = [l.name, l.position, l.teamAbbr, l.label, l.stat].filter(Boolean).join(", ");
-    return "<div class=\"leader\" data-cat=\"" + escapeHtml(l.category || "") + "\" title=\"" + escapeHtml(labelBits) + "\">" +
-      "<div class=\"" + shotClass + "\"" + shotStyle + ">" + img +
+    var title = leaderTitle(l.position, l.name);
+    var team = l.teamAbbr ? "<span class=\"leader-team-abbr\">" + escapeHtml(String(l.teamAbbr).toUpperCase()) + "</span>" : "";
+    var stat = l.stat ? "<div class=\"leader-stat\">" + escapeHtml(l.stat) + "</div>" : "";
+    var labelBits = [l.label, title, l.teamAbbr, l.stat].filter(Boolean).join(", ");
+    var extra = l._teamStart ? " is-team-start" : "";
+    return "<article class=\"leader" + extra + "\" data-cat=\"" + escapeHtml(l.category || "") + "\" style=\"" + style + "\" title=\"" + escapeHtml(labelBits) + "\">" +
+      "<div class=\"" + shotClass + "\">" + img +
       "<span class=\"leader-initials\" aria-hidden=\"true\">" + escapeHtml(init) + "</span></div>" +
+      "<div class=\"leader-accent\" aria-hidden=\"true\"></div>" +
       "<div class=\"leader-copy\">" +
-        "<div class=\"leader-name\">" + escapeHtml(String(l.name || "").toUpperCase()) + "</div>" +
-        meta + stat +
-      "</div></div>";
+        "<div class=\"leader-kicker\"><span class=\"leader-cat\">" + escapeHtml(l.label || "") + "</span>" + team + "</div>" +
+        "<div class=\"leader-name\">" + escapeHtml(title) + "</div>" +
+        stat +
+      "</div></article>";
   }
 
   function renderLeadersHtml(leaders, variant) {
@@ -418,27 +429,22 @@
     var rows = leaders.filter(function (l) { return l && l.name && l.category && l.category !== "rating"; });
     if (!rows.length) return "";
     var teamScoped = rows.every(function (l) { return l.scope === "team"; });
-    var groups = [];
-    if (!teamScoped) {
-      groups.push(rows);
-    } else {
-      var seen = new Map();
+    if (teamScoped && rows.length) {
+      var seenTeam = Object.create(null);
+      var firstId = rows[0].teamId || rows[0].teamAbbr || "";
       rows.forEach(function (l) {
-        var id = l.teamId || l.teamAbbr || "team";
-        if (!seen.has(id)) {
-          seen.set(id, []);
-          groups.push(seen.get(id));
+        var id = l.teamId || l.teamAbbr || "";
+        if (!seenTeam[id]) {
+          seenTeam[id] = true;
+          l._teamStart = id !== firstId;
         }
-        seen.get(id).push(l);
       });
     }
     var kind = teamScoped ? "is-teams" : "is-game";
     var rootClass = (variant === "card" ? "card-leaders" : "spot-leaders") + " " + kind;
     var sig = signature(rows);
-    var body = groups.map(function (group) {
-      return "<div class=\"leader-line\">" + group.map(leaderHtml).join("") + "</div>";
-    }).join("");
-    return "<section class=\"" + rootClass + "\" data-sig=\"" + escapeHtml(sig) + "\" aria-label=\"Stat leaders\">" + body + "</section>";
+    var body = "<div class=\"leader-stage\">" + rows.map(leaderHtml).join("") + "</div>";
+    return "<section class=\"" + rootClass + "\" data-sig=\"" + escapeHtml(sig) + "\" data-index=\"0\" aria-label=\"Stat leaders\">" + body + "</section>";
   }
 
   return {
@@ -449,6 +455,9 @@
     SUMMARY_TTL_LIVE_MS: SUMMARY_TTL_LIVE_MS,
     SUMMARY_TTL_FINAL_MS: SUMMARY_TTL_FINAL_MS,
     SUMMARY_TTL_ERROR_MS: SUMMARY_TTL_ERROR_MS,
+    LEADER_CARD_MS: LEADER_CARD_MS,
+    LEADER_REVEAL_MS: LEADER_REVEAL_MS,
+    leaderTitle: leaderTitle,
     isLiveOrFinal: isLiveOrFinal,
     sportUsesSummary: sportUsesSummary,
     shouldFetchSummary: shouldFetchSummary,
