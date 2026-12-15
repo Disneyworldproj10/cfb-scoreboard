@@ -3054,7 +3054,7 @@
         groups: "80", limit: "300", hasWeek: true, hasTop25: true, alerts: "football"
       },
       cbb: {
-        id: "cbb", tag: "CBB", label: "NCAA Basketball",
+        id: "cbb", tag: "CBB", label: "NCAA Men's Basketball",
         scoreboard: ESPN_ORIGIN + "/basketball/mens-college-basketball/scoreboard",
         standings: "https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings",
         groups: "50", limit: "400", hasWeek: false, hasTop25: true, alerts: "none"
@@ -3464,8 +3464,41 @@
       }
       return sportOf(event) === f;
     }
+    function sessionLabel(comp) {
+      const type = (comp && comp.type) || {};
+      return String(type.abbreviation || type.text || type.name || type.shortName || "").trim().toLowerCase();
+    }
+    function isPracticeOrQualifying(comp) {
+      const label = sessionLabel(comp);
+      if (!label) return false;
+      return /pract|qual|fp\d|\bfp\b|shootout/.test(label);
+    }
+    function sessionState(comp) {
+      return (((comp || {}).status || {}).type || {}).state || "";
+    }
+    function pickRaceSession(list) {
+      if (!list || !list.length) return null;
+      const live = list.find((comp) => sessionState(comp) === "in");
+      if (live) return live;
+      const upcoming = list.filter((comp) => sessionState(comp) === "pre");
+      const finished = list.filter((comp) => {
+        const type = ((comp.status || {}).type) || {};
+        return type.state === "post" || type.completed;
+      });
+      if (finished.length && !upcoming.length) return finished[finished.length - 1];
+      if (upcoming.length) return upcoming[0];
+      return list[list.length - 1];
+    }
     function getCompetition(event) {
-      return (event.competitions && event.competitions[0]) || {};
+      const comps = (event && event.competitions) || [];
+      if (!comps.length) return {};
+      const racing = event && event._sport && SPORTS[event._sport] && SPORTS[event._sport].racing;
+      if (!racing) return comps[0];
+      // Practice and qualifying sit ahead of the race. Finishing order comes from the Race session.
+      const feature = comps.filter((comp) => sessionLabel(comp) === "race");
+      if (feature.length) return pickRaceSession(feature) || feature[feature.length - 1];
+      const rest = comps.filter((comp) => !isPracticeOrQualifying(comp));
+      return pickRaceSession(rest.length ? rest : comps) || comps[comps.length - 1];
     }
     function getCompetitors(event) {
       return getCompetition(event).competitors || [];
@@ -5084,10 +5117,16 @@
 
     let tickerAnim = { raf: 0, offset: 0, last: 0, runs: [], sig: "", strip: null, stripPitch: 0, stripSig: "" };
 
+    function raceFinishOrder(competitor) {
+      if (!competitor) return NaN;
+      const raw = competitor.order != null ? competitor.order : competitor.position;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : NaN;
+    }
     function raceDrivers(event) {
       return getCompetitors(event).slice().sort((a, b) => {
-        const ao = Number(a.order);
-        const bo = Number(b.order);
+        const ao = raceFinishOrder(a);
+        const bo = raceFinishOrder(b);
         const aOk = Number.isFinite(ao);
         const bOk = Number.isFinite(bo);
         if (aOk && bOk && ao !== bo) return ao - bo;
@@ -5139,7 +5178,8 @@
       const drivers = raceDrivers(event);
       const limit = bucket === "live" ? 5 : 3;
       const rows = bucket === "upcoming" ? [] : drivers.slice(0, limit);
-      const whenIso = event.date || getCompetition(event).date || "";
+      const raceDate = getCompetition(event).date || getCompetition(event).startDate || "";
+      const whenIso = raceDate || event.date || "";
       return {
         bucket: bucket,
         title: raceTitle(event),
@@ -5152,7 +5192,7 @@
     }
     function raceRowsHtml(rows) {
       return rows.map((row, i) => {
-        const pos = Number(row.order) || (i + 1);
+        const pos = raceFinishOrder(row) || (i + 1);
         const flag = driverFlag(row);
         const flagHtml = flag
           ? '<img class="race-flag" alt="" referrerpolicy="no-referrer" src="' + escapeHtml(flag) + '">'
@@ -5197,12 +5237,12 @@
       if (view.bucket === "live") {
         status = "LIVE";
         color = "#ff2a2a";
-        const order = view.rows.map((row, i) => "P" + (Number(row.order) || (i + 1)) + " " + driverLabel(row)).join("  ");
+        const order = view.rows.map((row, i) => "P" + (raceFinishOrder(row) || (i + 1)) + " " + driverLabel(row)).join("  ");
         detail = (view.lap ? ("LAP " + view.lap + "  ") : "") + order;
       } else if (view.bucket === "final") {
         status = "FINAL";
         color = "#00ff44";
-        const podium = view.rows.map((row, i) => "P" + (Number(row.order) || (i + 1)) + " " + driverLabel(row)).join("  ");
+        const podium = view.rows.map((row, i) => "P" + (raceFinishOrder(row) || (i + 1)) + " " + driverLabel(row)).join("  ");
         detail = (view.winner ? ("WINNER " + view.winner + "  ") : "") + podium;
       }
       const place = view.track ? ("  " + view.track.toUpperCase()) : "";
