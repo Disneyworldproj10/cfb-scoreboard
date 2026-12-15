@@ -2715,7 +2715,108 @@
     }
     .settings-hint { color: #777; font-size: 15px; margin: 4px 0 0; }
     .message-card,
-    .display-card { grid-column: 1 / -1; }
+    .display-card,
+    .pi-card { grid-column: 1 / -1; }
+    .pi-fields { display: flex; flex-direction: column; gap: 10px; }
+    .pi-fields label { display: flex; flex-direction: column; gap: 6px; color: #ddd; font-size: 16px; }
+    .pi-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #pi-host {
+      flex: 1 1 180px;
+      min-width: 0;
+      min-height: 44px;
+      background: #000;
+      color: #ffb000;
+      border: 1px solid #333;
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      padding: 6px 8px;
+    }
+    #pi-open {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      background: #ffb000;
+      color: #000;
+      border: 0;
+      min-height: 44px;
+      padding: 12px 12px;
+      cursor: pointer;
+    }
+    .pi-badge {
+      font-family: "VT323", monospace;
+      font-size: 20px;
+      color: #888;
+      min-height: 24px;
+    }
+    .pi-badge.is-on { color: #00ff44; }
+    .pi-badge.is-off { color: #9a9a9a; }
+    body.led .spot.race {
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 14px 8px;
+    }
+    .race-kicker {
+      margin: 0;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(8px, 1.6vw, 11px);
+      letter-spacing: 0.08em;
+      color: #3ecbff;
+      line-height: 1.5;
+    }
+    .spot.race.final .race-kicker,
+    .card.race-card.final-card .race-kicker { color: #00ff44; }
+    .spot.race.live .race-kicker,
+    .card.race-card.live-card .race-kicker { color: #ff2a2a; }
+    .race-name {
+      margin: 0;
+      font-family: "VT323", monospace;
+      font-size: clamp(34px, 8.4vw, 88px);
+      line-height: 0.92;
+      color: #ffb000;
+      text-transform: uppercase;
+    }
+    .race-track,
+    .race-when,
+    .race-lap {
+      margin: 0;
+      font-family: "VT323", monospace;
+      font-size: clamp(22px, 4.6vw, 42px);
+      line-height: 1.05;
+      color: #fff;
+    }
+    .race-lap { color: #ff2a2a; }
+    .race-order {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-height: 0;
+    }
+    .race-row {
+      display: grid;
+      grid-template-columns: 46px 26px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      font-family: "VT323", monospace;
+      font-size: clamp(24px, 6vw, 48px);
+      color: #fff;
+      line-height: 1;
+    }
+    .race-row.winner { color: #ffb000; }
+    .race-pos { color: #3ecbff; }
+    .race-flag { width: 32px; height: 22px; object-fit: cover; display: block; }
+    .card.race-card { padding: 12px 14px 14px; }
+    .card.race-card .race-name { font-size: clamp(22px, 3vw, 36px); }
+    .card.race-card .race-row { font-size: 22px; }
+    @media (max-height: 520px) {
+      body.led .spot.race { padding: 4px 12px 2px; gap: 1px; }
+      .race-name { font-size: 24px; }
+      .race-track, .race-when, .race-lap { font-size: 16px; }
+      .race-row { font-size: 17px; grid-template-columns: 36px 22px minmax(0, 1fr); gap: 6px; }
+      .race-kicker { font-size: 8px; }
+    }
     .msg-fields { display: flex; flex-direction: column; gap: 10px; }
     .msg-fields label {
       display: flex;
@@ -2969,9 +3070,29 @@
         scoreboard: ESPN_ORIGIN + "/baseball/mlb/scoreboard",
         teams: ESPN_ORIGIN + "/baseball/mlb/teams?limit=50",
         hasWeek: false, hasTop25: false, alerts: "mlb", hasDivisions: true
+      },
+      nba: {
+        id: "nba", tag: "NBA", label: "NBA",
+        scoreboard: ESPN_ORIGIN + "/basketball/nba/scoreboard",
+        teams: ESPN_ORIGIN + "/basketball/nba/teams?limit=50",
+        hasWeek: false, hasTop25: false, alerts: "none"
+      },
+      nascar: {
+        id: "nascar", tag: "NASCAR", label: "NASCAR Cup",
+        scoreboard: ESPN_ORIGIN + "/racing/nascar-premier/scoreboard",
+        hasWeek: false, hasTop25: false, alerts: "none", racing: true,
+        hint: "Shows the Cup Series race: the next one on the calendar, or the last result in the off-season."
+      },
+      f1: {
+        id: "f1", tag: "F1", label: "Formula 1",
+        scoreboard: ESPN_ORIGIN + "/racing/f1/scoreboard",
+        hasWeek: false, hasTop25: false, alerts: "none", racing: true,
+        hint: "Shows the next Grand Prix, or the last result in the off-season."
       }
     };
-    const SPORT_ORDER = ["cfb", "cbb", "nfl", "mlb"];
+    const SPORT_ORDER = ["cfb", "cbb", "nfl", "mlb", "nba", "nascar", "f1"];
+    const DEFAULT_PI_HOST = "192.168.1.139:8080";
+    const JOLPI_F1 = "https://api.jolpi.ca/ergast/f1";
     const NFL_DIVISIONS = [
       { id: "afc-east", league: "AFC", label: "AFC East", abbrs: ["BUF","MIA","NE","NYJ"] },
       { id: "afc-north", league: "AFC", label: "AFC North", abbrs: ["BAL","CIN","CLE","PIT"] },
@@ -3121,10 +3242,11 @@
       confettiStop: null,
       audioCtx: null,
       sports: normalizeSportsPrefs(savedPrefs.sports),
-      catalog: { cfb: { conferences: [], teams: [] }, cbb: { conferences: [], teams: [] }, nfl: { teams: [] }, mlb: { teams: [] } },
+      catalog: { cfb: { conferences: [], teams: [] }, cbb: { conferences: [], teams: [] }, nfl: { teams: [] }, mlb: { teams: [] }, nba: { teams: [] }, nascar: { teams: [] }, f1: { teams: [] } },
       sportErrors: {},
       message: normalizeMessagePref(savedPrefs.message),
       leadersOn: savedPrefs.leadersOn !== false,
+      piHost: normalizePiHost(savedPrefs.piHost),
     };
 
     function loadPrefs() {
@@ -3143,6 +3265,7 @@
           sports: state.sports,
           message: state.message,
           leadersOn: state.leadersOn,
+          piHost: state.piHost,
         }));
       } catch {}
     }
@@ -3319,7 +3442,7 @@
       const id = sportOf(event);
       const pref = state.sports[id];
       if (!pref || !pref.enabled) return false;
-      if (pref.all) return true;
+      if ((SPORTS[id] && SPORTS[id].racing) || pref.all) return true;
       const teams = getCompetitors(event);
       if (pref.top25 && isTop25Game(event)) return true;
       const confs = (pref.conferences || []).map(String);
@@ -3467,33 +3590,180 @@
       return res.json();
     }
 
+    function isRace(event) {
+      const id = sportOf(event);
+      return !!(SPORTS[id] && SPORTS[id].racing);
+    }
+    function normalizePiHost(raw) {
+      let s = String(raw == null ? "" : raw).trim();
+      s = s.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").trim();
+      if (!s) return DEFAULT_PI_HOST;
+      if (!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(s)) return DEFAULT_PI_HOST;
+      return s;
+    }
+    function piRemoteUrl(host) {
+      return "http://" + normalizePiHost(host == null ? state.piHost : host) + "/?from=app";
+    }
+    function tagSportEvent(ev, id) {
+      const copy = Object.assign({}, ev, { _sport: id });
+      const comps = (((copy.competitions || [])[0] || {}).competitors) || [];
+      comps.forEach((c) => { if (c.team) c.team._sport = id; });
+      return copy;
+    }
+    function calendarEntries(data) {
+      const league = ((data && data.leagues) || [])[0] || {};
+      const cal = league.calendar || [];
+      if (!Array.isArray(cal)) return [];
+      const out = [];
+      cal.forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        if (item.startDate || item.date) out.push(item);
+        (item.entries || []).forEach((en) => {
+          if (en && (en.startDate || en.date || en.label)) out.push(en);
+        });
+      });
+      return out;
+    }
+    function nextCalendarRace(data) {
+      const now = Date.now();
+      const upcoming = calendarEntries(data).filter((entry) => {
+        const start = Date.parse(entry.startDate || entry.date || "");
+        return Number.isFinite(start) && start > now;
+      });
+      upcoming.sort((a, b) => Date.parse(a.startDate || a.date || "") - Date.parse(b.startDate || b.date || ""));
+      return upcoming[0] || null;
+    }
+    function syntheticCalendarEvent(id, entry) {
+      const start = entry.startDate || entry.date || "";
+      const label = entry.label || entry.shortName || (SPORTS[id] && SPORTS[id].label) || "Race";
+      const slug = String(start || label).replace(/[^a-z0-9]+/gi, "").slice(0, 48);
+      return {
+        id: "cal-" + (slug || id),
+        date: start,
+        name: label,
+        shortName: label,
+        _sport: id,
+        competitions: [{
+          date: start,
+          status: { type: { state: "pre", completed: false, shortDetail: "Upcoming", detail: "Upcoming" } },
+          competitors: []
+        }]
+      };
+    }
+    function jolpiDriverName(driver) {
+      const d = driver || {};
+      const given = String(d.givenName || "").trim();
+      const family = String(d.familyName || "").trim();
+      if (given && family) return given.charAt(0).toUpperCase() + ". " + family;
+      return d.code || family || given || "Driver";
+    }
+    function jolpiRaceEvent(id, race, bucket) {
+      if (!race) return null;
+      const circuit = race.Circuit || {};
+      const loc = circuit.Location || {};
+      const when = race.date ? (race.date + (race.time ? "T" + String(race.time).replace(/Z$/, "") + "Z" : "")) : "";
+      const results = Array.isArray(race.Results) ? race.Results : [];
+      const final = bucket === "final";
+      return {
+        id: "jolpi-" + String(race.season || "") + "-" + String(race.round || race.raceName || "race"),
+        date: when,
+        name: race.raceName || "Formula 1",
+        shortName: race.raceName || "Formula 1",
+        _sport: id,
+        circuit: {
+          fullName: circuit.circuitName || "",
+          address: { city: loc.locality || "", country: loc.country || "" }
+        },
+        competitions: [{
+          date: when,
+          status: {
+            type: {
+              state: final ? "post" : "pre",
+              completed: final,
+              shortDetail: final ? "Final" : "Upcoming",
+              detail: final ? "Final" : "Upcoming"
+            }
+          },
+          competitors: results.map((row, i) => ({
+            order: Number(row.position) || (i + 1),
+            winner: String(row.position) === "1",
+            athlete: {
+              displayName: jolpiDriverName(row.Driver),
+              shortName: jolpiDriverName(row.Driver),
+              fullName: ((row.Driver || {}).givenName || "") + " " + ((row.Driver || {}).familyName || "")
+            }
+          }))
+        }]
+      };
+    }
+    async function fetchJsonQuiet(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+    async function jolpiF1Event(which) {
+      const path = which === "next" ? "/current/next.json" : "/current/last/results.json";
+      const data = await fetchJsonQuiet(JOLPI_F1 + path);
+      const races = (((data || {}).MRData || {}).RaceTable || {}).Races || [];
+      const race = races[0];
+      if (!race) return null;
+      return jolpiRaceEvent("f1", race, which === "next" ? "upcoming" : "final");
+    }
+    async function coverRacing(id, data, events) {
+      const tagged = (events || []).map((ev) => ev._sport ? ev : tagSportEvent(ev, id));
+      let picked = tagged;
+      const liveOrSoon = tagged.some((ev) => {
+        const bucket = statusBucket(ev);
+        return bucket === "live" || bucket === "upcoming";
+      });
+      if (!liveOrSoon) {
+        const future = nextCalendarRace(data);
+        if (future) picked = [syntheticCalendarEvent(id, future)];
+        else picked = tagged;
+      }
+      if (picked.length || id !== "f1") return picked;
+      try {
+        const next = await jolpiF1Event("next");
+        if (next) return [next];
+      } catch (e) {}
+      try {
+        const last = await jolpiF1Event("last");
+        if (last) return [last];
+      } catch (e) {}
+      return picked;
+    }
+
     async function fetchScoreboard() {
       const ids = enabledSportIds();
       state.sportErrors = {};
       if (!ids.length) return { events: [], leagues: [] };
       const settled = await Promise.allSettled(ids.map(async (id) => {
         const data = await fetchJson(buildSportUrl(id));
-        const events = (data.events || []).map((ev) => {
-          const copy = Object.assign({}, ev, { _sport: id });
-          const comps = (((copy.competitions || [])[0] || {}).competitors) || [];
-          comps.forEach((c) => { if (c.team) c.team._sport = id; });
-          return copy;
-        });
+        const events = (data.events || []).map((ev) => tagSportEvent(ev, id));
         return { id: id, data: data, events: events };
       }));
       const events = [];
       let cfbData = null;
       const errors = [];
-      settled.forEach((res, i) => {
+      for (let i = 0; i < settled.length; i++) {
         const id = ids[i];
+        const res = settled[i];
         if (res.status === "fulfilled") {
-          events.push(...res.value.events);
+          let evs = res.value.events;
+          if (SPORTS[id] && SPORTS[id].racing) evs = await coverRacing(id, res.value.data, evs);
+          events.push(...evs);
           if (id === "cfb") cfbData = res.value.data;
         } else {
-          state.sportErrors[id] = (res.reason && res.reason.message) || "Failed";
-          errors.push((SPORTS[id].tag) + ": " + state.sportErrors[id]);
+          let evs = [];
+          if (SPORTS[id] && SPORTS[id].racing) evs = await coverRacing(id, null, []);
+          if (evs.length) {
+            events.push(...evs);
+          } else {
+            state.sportErrors[id] = (res.reason && res.reason.message) || "Failed";
+            errors.push((SPORTS[id].tag) + ": " + state.sportErrors[id]);
+          }
         }
-      });
+      }
       return { events: events, leagues: (cfbData && cfbData.leagues) || [], week: cfbData && cfbData.week, season: cfbData && cfbData.season, _cfb: cfbData, _errors: errors };
     }
 
@@ -3756,7 +4026,7 @@
       let u = String(url || "");
       if (!u) return "";
       const folder = dark ? "500-dark" : "500";
-      u = u.replace(/(\/i\/teamlogos\/)(ncaa|nfl|mlb)\/(?:500(?:-dark)?|\d+)(?:\/scoreboard)?\//g, "$1$2/" + folder + "/");
+      u = u.replace(/(\/i\/teamlogos\/)(ncaa|nfl|mlb|nba)\/(?:500(?:-dark)?|\d+)(?:\/scoreboard)?\//g, "$1$2/" + folder + "/");
       u = u.replace(/[?&]w=\d+/g, "");
       return u;
     }
@@ -3776,6 +4046,7 @@
       const blob = urls.join(" ").toLowerCase();
       const sport = team && team._sport;
       if (/\/nfl\//.test(blob) || sport === "nfl") return "nfl";
+      if (/\/nba\//.test(blob) || sport === "nba") return "nba";
       if (/\/mlb\//.test(blob) || sport === "mlb") return "mlb";
       if (/\/ncaa\//.test(blob) || sport === "cfb" || sport === "cbb") return "ncaa";
       return sport ? "ncaa" : "ncaa";
@@ -3798,7 +4069,7 @@
         src = bumpLogoUrl(existing, true) || existing;
         const lite = team.logo || fromArray || existing;
         fallbackSrc = bumpLogoUrl(lite, false) || lite;
-      } else if (league === "nfl" || league === "mlb") {
+      } else if (league === "nfl" || league === "mlb" || league === "nba") {
         const code = abbr || id;
         src = "https://a.espncdn.com/i/teamlogos/" + league + "/500-dark/" + code + ".png";
         fallbackSrc = "https://a.espncdn.com/i/teamlogos/" + league + "/500/" + code + ".png";
@@ -4666,6 +4937,7 @@
     }
     function preloadEventLogos(events) {
       (events || []).forEach((ev) => {
+        if (typeof isRace === "function" && isRace(ev)) return;
         const teams = typeof orderedCompetitors === "function" ? orderedCompetitors(ev) : [];
         teams.forEach((c) => {
           const urls = hiResLogo(c.team || c);
@@ -4812,7 +5084,137 @@
 
     let tickerAnim = { raf: 0, offset: 0, last: 0, runs: [], sig: "", strip: null, stripPitch: 0, stripSig: "" };
 
+    function raceDrivers(event) {
+      return getCompetitors(event).slice().sort((a, b) => {
+        const ao = Number(a.order);
+        const bo = Number(b.order);
+        const aOk = Number.isFinite(ao);
+        const bOk = Number.isFinite(bo);
+        if (aOk && bOk && ao !== bo) return ao - bo;
+        if (aOk && !bOk) return -1;
+        if (!aOk && bOk) return 1;
+        return 0;
+      });
+    }
+    function driverLabel(competitor) {
+      const athlete = (competitor && (competitor.athlete || competitor.team)) || {};
+      const short = athlete.shortName || athlete.displayName || athlete.fullName || "";
+      return String(short || "TBD").toUpperCase();
+    }
+    function driverFlag(competitor) {
+      const athlete = (competitor && competitor.athlete) || {};
+      const flag = athlete.flag || {};
+      return flag.href || flag.url || "";
+    }
+    function raceTrackLine(event) {
+      const circuit = (event && event.circuit) || {};
+      const addr = circuit.address || {};
+      const place = [addr.city, addr.country].filter(Boolean).join(", ");
+      const name = circuit.fullName || "";
+      if (name && place) return name + " · " + place;
+      return name || place || "";
+    }
+    function raceTitle(event) {
+      return String((event && (event.shortName || event.name)) || "Race");
+    }
+    function raceWhenLocal(iso) {
+      if (!iso) return "TBD";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "TBD";
+      const date = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(d);
+      const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(d);
+      return date + " · " + time;
+    }
+    function raceLapText(event) {
+      const st = getStatus(event);
+      const type = st.type || {};
+      const detail = String(type.shortDetail || type.detail || "");
+      const match = detail.match(/lap\s*(\d+)/i);
+      if (match) return match[1];
+      if (st.period != null && String(st.period) !== "" && String(st.period) !== "0") return String(st.period);
+      return "";
+    }
+    function raceView(event) {
+      const bucket = statusBucket(event);
+      const drivers = raceDrivers(event);
+      const limit = bucket === "live" ? 5 : 3;
+      const rows = bucket === "upcoming" ? [] : drivers.slice(0, limit);
+      const whenIso = event.date || getCompetition(event).date || "";
+      return {
+        bucket: bucket,
+        title: raceTitle(event),
+        track: raceTrackLine(event),
+        when: raceWhenLocal(whenIso),
+        lap: raceLapText(event),
+        rows: rows,
+        winner: rows[0] ? driverLabel(rows[0]) : ""
+      };
+    }
+    function raceRowsHtml(rows) {
+      return rows.map((row, i) => {
+        const pos = Number(row.order) || (i + 1);
+        const flag = driverFlag(row);
+        const flagHtml = flag
+          ? '<img class="race-flag" alt="" referrerpolicy="no-referrer" src="' + escapeHtml(flag) + '">'
+          : "<span></span>";
+        return '<li class="race-row' + (pos === 1 ? " winner" : "") + '">' +
+          '<span class="race-pos">P' + pos + "</span>" + flagHtml +
+          '<span class="race-driver">' + escapeHtml(driverLabel(row)) + "</span></li>";
+      }).join("");
+    }
+    function raceBodyHtml(event) {
+      const view = raceView(event);
+      const meta = sportMeta(event);
+      const kicker = meta.tag + (view.bucket === "live" ? " · LIVE" : view.bucket === "final" ? " · FINAL" : " · UPCOMING");
+      let extra = "";
+      if (view.bucket === "upcoming") extra = '<p class="race-when">' + escapeHtml(view.when) + "</p>";
+      else if (view.bucket === "live") extra = '<p class="race-lap">' + escapeHtml(view.lap ? ("LAP " + view.lap) : "LIVE") + "</p>";
+      else if (view.winner) extra = '<p class="race-when">WINNER ' + escapeHtml(view.winner) + "</p>";
+      const list = view.rows.length
+        ? '<ol class="race-order">' + raceRowsHtml(view.rows) + "</ol>"
+        : "";
+      return '<p class="race-kicker">' + escapeHtml(kicker) + "</p>" +
+        '<h2 class="race-name">' + escapeHtml(view.title) + "</h2>" +
+        (view.track ? '<p class="race-track">' + escapeHtml(view.track) + "</p>" : "") +
+        extra + list;
+    }
+    function raceSpotlightHtml(event) {
+      const view = raceView(event);
+      return '<article class="spot race ' + view.bucket + '" data-id="' + escapeHtml(gameId(event)) + '">' +
+        raceBodyHtml(event) + "</article>";
+    }
+    function raceCardHtml(event) {
+      const view = raceView(event);
+      return '<article class="card race-card ' + view.bucket + '-card" data-id="' + escapeHtml(gameId(event)) + '">' +
+        raceBodyHtml(event) + "</article>";
+    }
+    function raceTickerRuns(event) {
+      const view = raceView(event);
+      const meta = sportMeta(event);
+      let status = "UPCOMING";
+      let color = "#3ecbff";
+      let detail = view.when;
+      if (view.bucket === "live") {
+        status = "LIVE";
+        color = "#ff2a2a";
+        const order = view.rows.map((row, i) => "P" + (Number(row.order) || (i + 1)) + " " + driverLabel(row)).join("  ");
+        detail = (view.lap ? ("LAP " + view.lap + "  ") : "") + order;
+      } else if (view.bucket === "final") {
+        status = "FINAL";
+        color = "#00ff44";
+        const podium = view.rows.map((row, i) => "P" + (Number(row.order) || (i + 1)) + " " + driverLabel(row)).join("  ");
+        detail = (view.winner ? ("WINNER " + view.winner + "  ") : "") + podium;
+      }
+      const place = view.track ? ("  " + view.track.toUpperCase()) : "";
+      return [
+        { t: "  " + meta.tag + " ", c: "#3ecbff" },
+        { t: view.title.toUpperCase() + place + "  ", c: "#ffb000" },
+        { t: status + "  " + detail.toUpperCase() + "   •  ", c: color }
+      ];
+    }
+
     function tickerRunsFor(event) {
+      if (isRace(event)) return raceTickerRuns(event);
       const teams = orderedCompetitors(event);
       const away = teams[0] || {};
       const home = teams[1] || teams[0] || {};
@@ -4951,6 +5353,7 @@
     }
 
     function cardHtml(event) {
+      if (isRace(event)) return raceCardHtml(event);
       const comp = getCompetition(event);
       const bucket = statusBucket(event);
       const competitors = orderedCompetitors(event);
@@ -5413,6 +5816,7 @@
     }
 
     function spotlightHtml(event) {
+      if (isRace(event)) return raceSpotlightHtml(event);
       const comp = getCompetition(event);
       const bucket = statusBucket(event);
       const teams = orderedCompetitors(event);
@@ -5859,6 +6263,21 @@
     function paintSpotlight(event, animDir) {
       const existing = stageEl.querySelector(".spot:not(.spot-pending)");
       const same = existing && existing.getAttribute("data-id") === gameId(event);
+      if (isRace(event)) {
+        if (same && !animDir) {
+          const next = raceBodyHtml(event);
+          if (existing.getAttribute("data-race") !== next) {
+            existing.className = "spot race " + statusBucket(event);
+            existing.setAttribute("data-race", next);
+            existing.innerHTML = next;
+          }
+          return;
+        }
+        const node = parseHtmlNode(raceSpotlightHtml(event));
+        node.setAttribute("data-race", raceBodyHtml(event));
+        mountStageChild(node, animDir);
+        return;
+      }
       if (same && !animDir) {
         patchSpotlight(existing, event);
         armNewLeaderStrips(existing);
@@ -5910,6 +6329,7 @@
 
     function leadersMarkup(event, variant) {
       try {
+        if (isRace(event)) return "";
         if (!window.StatLeaders) return "";
         return StatLeaders.renderLeadersHtml(visibleLeaderRows(event), variant);
       } catch (e) {
@@ -6618,6 +7038,11 @@
         tickerAnim.sig = sig;
         // Leave pack and offset alone; the next rAF frame swaps tiles in place.
       }
+      const tickerEl = document.querySelector(".led-ticker");
+      if (tickerEl) {
+        const label = runs.map((run) => run.t).join("").replace(/\s+/g, " ").trim();
+        tickerEl.setAttribute("aria-label", label || "Other scores ticker");
+      }
       startTickerLoop();
     }
 
@@ -6761,6 +7186,7 @@
         renderGrid();
       }
       updateCounts();
+      updateTicker();
     }
     document.getElementById("sport-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-filter]");
@@ -7047,7 +7473,7 @@
       const cfg = SPORTS[id];
       const cat = state.catalog[id] || (state.catalog[id] = {});
       if (cfg.hasTop25 && cat.conferences && cat.conferences.length) return cat;
-      if (cfg.hasDivisions && cat.teams && cat.teams.length) return cat;
+      if (cfg.teams && cat.teams && cat.teams.length) return cat;
       try {
         if (cfg.standings) {
           const data = await fetchJson(cfg.standings);
@@ -7073,7 +7499,7 @@
       return '<section class="sport-card display-card">' +
         '<div class="sport-card-head"><h3>STAT LEADERS</h3>' +
         '<label class="led-toggle"><input type="checkbox" id="leaders-enabled"' + (on ? " checked" : "") + '><span></span></label></div>' +
-        '<p class="settings-hint">Live and final games show passing, rushing, and receiving leaders, or points, rebounds, and assists. A phone rotates one large card at a time. A desktop shows them side by side. Pregame games keep the cards hidden. A missing headshot uses the team logo.</p>' +
+        '<p class="settings-hint">Live and final team games show passing, rushing, and receiving leaders, or points, rebounds, and assists. A phone rotates one large card at a time. A desktop shows them side by side. Pregame games keep the cards hidden. A missing headshot uses the team logo. Racing does not show stat leaders.</p>' +
         '</section>';
     }
 
@@ -7083,12 +7509,75 @@
       inp.addEventListener("change", () => setLeadersEnabled(inp.checked));
     }
 
+    function piCardHtml() {
+      const host = escapeHtml(normalizePiHost(state.piHost));
+      return '<section class="sport-card pi-card is-on">' +
+        '<div class="sport-card-head"><h3>PI SCOREBOARD</h3>' +
+        '<span class="pi-badge" id="pi-badge"></span></div>' +
+        '<div class="pi-fields">' +
+          '<label><span class="filt-label">PI ADDRESS</span>' +
+            '<div class="pi-row">' +
+              '<input id="pi-host" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="' + host + '" aria-label="Pi address">' +
+              '<button type="button" id="pi-open">Open Pi Remote</button>' +
+            "</div></label>" +
+          '<p class="settings-hint">Works on home Wi-Fi. Tip: add the Pi Remote to your Home Screen.</p>' +
+        "</div></section>";
+    }
+    function refreshPiBadge() {
+      const badge = document.getElementById("pi-badge");
+      if (!badge) return;
+      const gen = (refreshPiBadge.gen = (refreshPiBadge.gen || 0) + 1);
+      const host = normalizePiHost(state.piHost);
+      badge.textContent = "";
+      badge.className = "pi-badge";
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 2500);
+      fetch("http://" + host + "/api/ping", { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        .then((res) => res && res.ok ? res.json() : null)
+        .then((body) => {
+          if (gen !== refreshPiBadge.gen || !badge.isConnected) return;
+          if (body && body.ok) {
+            badge.textContent = "Connected";
+            badge.className = "pi-badge is-on";
+          } else {
+            badge.textContent = "Not reachable";
+            badge.className = "pi-badge is-off";
+          }
+        })
+        .catch(() => {
+          if (gen !== refreshPiBadge.gen || !badge.isConnected) return;
+          badge.textContent = "Not reachable";
+          badge.className = "pi-badge is-off";
+        })
+        .finally(() => clearTimeout(timer));
+    }
+    function bindPiSettings() {
+      const input = document.getElementById("pi-host");
+      const open = document.getElementById("pi-open");
+      if (!input || !open) return;
+      const commit = () => {
+        state.piHost = normalizePiHost(input.value);
+        input.value = state.piHost;
+        savePrefs();
+      };
+      input.addEventListener("change", () => {
+        commit();
+        refreshPiBadge();
+      });
+      open.addEventListener("click", () => {
+        commit();
+        window.location.assign(piRemoteUrl());
+      });
+      refreshPiBadge();
+    }
+
     function renderSettings() {
       if (!settingsBody) return;
-      settingsBody.innerHTML = displayCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + messageCardHtml();
+      settingsBody.innerHTML = displayCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
       bindSettings();
       bindMessageSettings();
       bindDisplaySettings();
+      bindPiSettings();
     }
 
     function messageCardHtml() {
@@ -7166,6 +7655,12 @@
       const pref = state.sports[id];
       const cat = state.catalog[id] || {};
       const on = pref.enabled ? " is-on" : "";
+      if (cfg.racing) {
+        return '<section class="sport-card' + on + '" data-sport-card="' + id + '">' +
+          '<div class="sport-card-head"><h3>' + escapeHtml(cfg.label) + '</h3>' +
+          '<label class="led-toggle"><input type="checkbox" data-sport-enable="' + id + '"' + (pref.enabled ? " checked" : "") + '><span></span></label></div>' +
+          '<div class="sport-filters"><p class="settings-hint">' + escapeHtml(cfg.hint || "") + "</p></div></section>";
+      }
       let filters = "";
       filters += '<div class="filt-row">';
       filters += '<label class="chk"><input type="checkbox" data-sport="' + id + '" data-field="all"' + (pref.all ? " checked" : "") + '> All games</label>';
@@ -7356,7 +7851,7 @@
       const needed = SPORT_ORDER.filter((id) => {
         const cfg = SPORTS[id];
         const cat = state.catalog[id] || {};
-        return (cfg.hasTop25 && !(cat.conferences && cat.conferences.length)) || (cfg.hasDivisions && !(cat.teams && cat.teams.length));
+        return (cfg.hasTop25 && !(cat.conferences && cat.conferences.length)) || (cfg.teams && !(cat.teams && cat.teams.length));
       });
       if (needed.length) {
         await Promise.all(needed.map((id) => ensureCatalog(id)));
