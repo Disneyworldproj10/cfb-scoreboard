@@ -3065,12 +3065,6 @@
         teams: ESPN_ORIGIN + "/football/nfl/teams?limit=50",
         hasWeek: false, hasTop25: false, alerts: "football", hasDivisions: true
       },
-      mlb: {
-        id: "mlb", tag: "MLB", label: "MLB",
-        scoreboard: ESPN_ORIGIN + "/baseball/mlb/scoreboard",
-        teams: ESPN_ORIGIN + "/baseball/mlb/teams?limit=50",
-        hasWeek: false, hasTop25: false, alerts: "mlb", hasDivisions: true
-      },
       nba: {
         id: "nba", tag: "NBA", label: "NBA",
         scoreboard: ESPN_ORIGIN + "/basketball/nba/scoreboard",
@@ -3090,7 +3084,7 @@
         hint: "Shows the next Grand Prix, or the last result in the off-season."
       }
     };
-    const SPORT_ORDER = ["cfb", "cbb", "nfl", "mlb", "nba", "nascar", "f1"];
+    const SPORT_ORDER = ["cfb", "cbb", "nfl", "nba", "nascar", "f1"];
     const DEFAULT_PI_HOST = "192.168.1.139:8080";
     const JOLPI_F1 = "https://api.jolpi.ca/ergast/f1";
     const NFL_DIVISIONS = [
@@ -3242,7 +3236,7 @@
       confettiStop: null,
       audioCtx: null,
       sports: normalizeSportsPrefs(savedPrefs.sports),
-      catalog: { cfb: { conferences: [], teams: [] }, cbb: { conferences: [], teams: [] }, nfl: { teams: [] }, mlb: { teams: [] }, nba: { teams: [] }, nascar: { teams: [] }, f1: { teams: [] } },
+      catalog: { cfb: { conferences: [], teams: [] }, cbb: { conferences: [], teams: [] }, nfl: { teams: [] }, nba: { teams: [] }, nascar: { teams: [] }, f1: { teams: [] } },
       sportErrors: {},
       message: normalizeMessagePref(savedPrefs.message),
       leadersOn: savedPrefs.leadersOn !== false,
@@ -6082,6 +6076,7 @@
           if (!animDir) {
             [...stageEl.children].forEach((ch) => { if (ch !== node) ch.remove(); });
           }
+          try { sharpenLeaderShots(node); } catch (e) {}
           let settled = false;
           const done = () => {
             if (settled) return;
@@ -6461,12 +6456,40 @@
       });
     }
 
+    function sharpenLeaderShots(root) {
+      if (!window.StatLeaders || typeof StatLeaders.combinerHeadshot !== "function") return;
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+      const scope = root && root.querySelectorAll ? root : document;
+      scope.querySelectorAll("img.leader-shot-img[data-headshot-path]").forEach((img) => {
+        if (img.classList.contains("is-logo") || img.dataset.triedFallback) return;
+        const frame = img.closest(".leader-shot") || img;
+        const rect = frame.getBoundingClientRect();
+        let cssW = rect.width;
+        let cssH = rect.height;
+        if (cssW < 48 || cssH < 48) {
+          const card = img.closest(".leader");
+          const cardRect = card ? card.getBoundingClientRect() : null;
+          if (!cardRect || cardRect.width < 48 || cardRect.height < 48) return;
+          cssW = cardRect.width * 0.42;
+          cssH = cardRect.height;
+        }
+        const path = img.getAttribute("data-headshot-path") || "";
+        const url = StatLeaders.combinerHeadshot("https://a.espncdn.com" + path, cssW, cssH, dpr);
+        const have = Number(((img.getAttribute("src") || "").match(/[?&]w=(\d+)/) || [])[1] || 0);
+        const want = Number((url.match(/[?&]w=(\d+)/) || [])[1] || 0);
+        // Keep a larger already-loaded photo. Only ask for a new one when the screen needs more pixels.
+        if (have && want && have + 48 >= want) return;
+        if (url && img.getAttribute("src") !== url) img.src = url;
+      });
+    }
+
     function layoutLeaderSlot() {
       const { h } = viewportSize();
       const body = document.body;
       if (h >= 520) {
         body.classList.remove("leaders-compact", "leaders-no-room");
         document.querySelectorAll(".spot-leaders").forEach((el) => el.style.removeProperty("--leader-card-h"));
+        sharpenLeaderShots(document);
         return;
       }
       body.classList.add("leaders-compact");
@@ -6486,13 +6509,17 @@
       document.querySelectorAll(".spot-leaders").forEach((el) => {
         el.style.setProperty("--leader-card-h", cardH + "px");
       });
+      sharpenLeaderShots(document);
     }
 
     function markLeaderReady(root) {
       if (!root) return;
       root.classList.add("is-ready");
       if (!root.dataset.readyAt) root.dataset.readyAt = String(Date.now());
-      requestAnimationFrame(() => seatLeadersAboveTicker());
+      requestAnimationFrame(() => {
+        sharpenLeaderShots(root);
+        seatLeadersAboveTicker();
+      });
     }
 
     function seatLeadersAboveTicker(pass) {
@@ -7351,6 +7378,7 @@
           layoutLeaderSlot();
           refreshLeaderModes();
           seatLeadersAboveTicker();
+          sharpenLeaderShots(document);
         });
       }, 80);
     }
