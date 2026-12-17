@@ -2346,6 +2346,55 @@
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
     }
+    .wp {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      height: 26px;
+      margin: 0 var(--spot-pad, 8px) 2px;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .wp-lab {
+      font-family: "VT323", monospace;
+      font-size: 22px;
+      line-height: 1;
+      color: #fff;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .wp-arrow { color: #ffb000; }
+    .wp-track {
+      flex: 1 1 auto;
+      display: flex;
+      height: 10px;
+      min-width: 36px;
+      background: #111;
+      overflow: hidden;
+    }
+    .wp-fill { height: 100%; min-width: 0; }
+    .card .wp { margin: 8px 0 4px; height: 22px; }
+    .card .wp-lab { font-size: 18px; }
+    body.wp-off .wp { display: none !important; }
+    @media (max-height: 520px) {
+      body.led .spot { position: relative; }
+      .wp {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: calc(var(--leader-card-h, 88px) + 12px);
+        height: 16px;
+        margin: 0;
+        z-index: 3;
+        background: rgba(0, 0, 0, 0.92);
+        pointer-events: none;
+      }
+      .wp-lab { font-size: 15px; }
+      .wp-track { height: 6px; }
+      body.leaders-no-room .wp { bottom: 4px; }
+    }
     .spot-leaders {
       position: relative;
       z-index: 1;
@@ -3042,6 +3091,7 @@
   </div>
 
   <script src="leaders.js"></script>
+  <script src="winprob.js"></script>
   <script>
     const ESPN_ORIGIN = "https://site.api.espn.com/apis/site/v2/sports";
     const ACC_CONFERENCE_ID = "1";
@@ -3240,6 +3290,7 @@
       sportErrors: {},
       message: normalizeMessagePref(savedPrefs.message),
       leadersOn: savedPrefs.leadersOn !== false,
+      winProbOn: savedPrefs.winProbOn !== false,
       piHost: normalizePiHost(savedPrefs.piHost),
     };
 
@@ -3259,6 +3310,7 @@
           sports: state.sports,
           message: state.message,
           leadersOn: state.leadersOn,
+          winProbOn: state.winProbOn,
           piHost: state.piHost,
         }));
       } catch {}
@@ -5419,6 +5471,7 @@
             "</div>" +
           "</div>" +
           competitors.map((c) => teamRow(c, possessionId, isFinal, isPre)).join("") +
+          winProbHtml(event) +
           leadersMarkup(event, "card") +
           '<div class="card-foot">' +
             '<span class="play">' + escapeHtml(footLeft) + "</span>" +
@@ -5849,6 +5902,115 @@
         '<span class="vh">' + escapeHtml(a11y) + "</span></div>";
     }
 
+    const wpSeen = new Map();
+    const wpFromSummary = new Map();
+
+    function winProbLive(event) {
+      if (!state.winProbOn || !window.WinProb || !event) return null;
+      if (statusBucket(event) !== "live") return null;
+      if (!WinProb.applies(sportOf(event))) return null;
+      return WinProb.fromEvent(event) || wpFromSummary.get(gameId(event)) || null;
+    }
+    function winProbView(event) {
+      const row = winProbLive(event);
+      if (!row) return null;
+      const teams = orderedCompetitors(event);
+      const away = teams[0] || {};
+      const home = teams[1] || teams[0] || {};
+      const abbr = (c) => {
+        const team = (c && c.team) || {};
+        const raw = team.abbreviation || team.shortDisplayName || team.displayName || "";
+        return String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) || "?";
+      };
+      const color = (c) => {
+        const hex = scoreTeamColor((c && c.team) || {});
+        return /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#888888";
+      };
+      const homePct = WinProb.roundPct(row.home);
+      const awayPct = WinProb.roundPct(row.away);
+      const gid = gameId(event);
+      const prev = wpSeen.get(gid);
+      let dir = 0;
+      if (!prev || prev.home !== homePct) {
+        dir = WinProb.trendDir(prev ? prev.home : null, homePct);
+        wpSeen.set(gid, { home: homePct, dir: dir });
+      } else {
+        dir = prev.dir || 0;
+      }
+      const total = (row.home || 0) + (row.away || 0);
+      const awayShare = total > 0 ? (row.away / total) * 100 : 50;
+      return {
+        awayAbbr: abbr(away),
+        homeAbbr: abbr(home),
+        awayPct: awayPct,
+        homePct: homePct,
+        awayColor: color(away),
+        homeColor: color(home),
+        awayShare: Math.max(0, Math.min(100, awayShare)),
+        dir: dir
+      };
+    }
+    function winProbHtml(event) {
+      const view = winProbView(event);
+      if (!view) return "";
+      const awayArrow = view.dir < 0 ? ' <span class="wp-arrow">▲</span>' : (view.dir > 0 ? ' <span class="wp-arrow">▼</span>' : "");
+      const homeArrow = view.dir > 0 ? '<span class="wp-arrow">▲</span> ' : (view.dir < 0 ? '<span class="wp-arrow">▼</span> ' : "");
+      const label = view.awayAbbr + " " + view.awayPct + "%, " + view.homeAbbr + " " + view.homePct + "%";
+      return '<div class="wp" role="img" aria-label="' + escapeHtml(label) + '">' +
+        '<span class="wp-lab">' + escapeHtml(view.awayAbbr) + " " + view.awayPct + "%" + awayArrow + "</span>" +
+        '<div class="wp-track">' +
+          '<div class="wp-fill" style="width:' + view.awayShare.toFixed(1) + "%;background:" + view.awayColor + '"></div>' +
+          '<div class="wp-fill" style="width:' + (100 - view.awayShare).toFixed(1) + "%;background:" + view.homeColor + '"></div>' +
+        "</div>" +
+        '<span class="wp-lab">' + homeArrow + escapeHtml(view.homeAbbr) + " " + view.homePct + "%</span>" +
+      "</div>";
+    }
+    function syncWinProb(root, event) {
+      if (!root || !event) return;
+      const html = winProbHtml(event);
+      const existing = root.querySelector(":scope > .wp");
+      if (!html) {
+        if (existing) existing.remove();
+        return;
+      }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      const node = tmp.firstElementChild;
+      if (!node) return;
+      if (existing) existing.replaceWith(node);
+      else {
+        const leaders = root.querySelector(".spot-leaders, .card-leaders");
+        const teams = root.querySelector(".spot-teams");
+        if (leaders) leaders.insertAdjacentElement("beforebegin", node);
+        else if (teams) teams.insertAdjacentElement("afterend", node);
+        else root.appendChild(node);
+      }
+    }
+    function paintWinProbFor(gid) {
+      let sel = "[data-id=\"" + gid + "\"]";
+      try { sel = "[data-id=\"" + CSS.escape(gid) + "\"]"; } catch (e) {}
+      document.querySelectorAll(sel).forEach((root) => {
+        if (!root.classList.contains("spot") && !root.classList.contains("card")) return;
+        const ev = state.events.find((item) => gameId(item) === gid);
+        if (ev) syncWinProb(root, ev);
+      });
+    }
+    function noteWinProb(event) {
+      if (!state.winProbOn || !window.WinProb || !event) return;
+      if (statusBucket(event) !== "live" || !WinProb.applies(sportOf(event))) return;
+      if (WinProb.fromEvent(event)) return;
+      const gid = gameId(event);
+      if (!gid) return;
+      const last = noteWinProb.at.get(gid) || 0;
+      if (Date.now() - last < 10000) return;
+      noteWinProb.at.set(gid, Date.now());
+      if (summaryWait.has(gid) || summaryQueue.indexOf(gid) >= 0) return;
+      summaryQueue.push(gid);
+      summaryWait.add(gid);
+      pumpSummary();
+    }
+    noteWinProb.at = new Map();
+
     function spotlightHtml(event) {
       if (isRace(event)) return raceSpotlightHtml(event);
       const comp = getCompetition(event);
@@ -5920,6 +6082,7 @@
             "</div>" +
             spotTeamHtml(home, possessionId, isFinal, isPre) +
           "</div>" +
+          winProbHtml(event) +
           leadersMarkup(event, "spot") +
         "</article>"
       );
@@ -6076,7 +6239,7 @@
           if (!animDir) {
             [...stageEl.children].forEach((ch) => { if (ch !== node) ch.remove(); });
           }
-          try { sharpenLeaderShots(node); } catch (e) {}
+          try { sharpenLeaderShots(node); layoutLeaderSlot(); } catch (e) {}
           let settled = false;
           const done = () => {
             if (settled) return;
@@ -6292,6 +6455,8 @@
       if (midScores[0] && setLedCanvasData(midScores[0], { text: awayScore, color: awayColor, align: "right" })) dirty = true;
       if (midScores[1] && setLedCanvasData(midScores[1], { text: homeScore, color: homeColor, align: "left" })) dirty = true;
       if (syncLeaders(root, event)) dirty = true;
+      syncWinProb(root, event);
+      noteWinProb(event);
       if (dirty) paintLedTree(root);
     }
 
@@ -6322,6 +6487,7 @@
       mountStageChild(parseHtmlNode(spotlightHtml(event)), animDir);
       armNewLeaderStrips(stageEl);
       noteLeadersVisible(event);
+      noteWinProb(event);
     }
 
     const summaryCache = new Map();
@@ -6506,6 +6672,7 @@
       }
       body.classList.remove("leaders-no-room");
       const cardH = Math.max(60, Math.min(92, forCard));
+      if (spot) spot.style.setProperty("--leader-card-h", cardH + "px");
       document.querySelectorAll(".spot-leaders").forEach((el) => {
         el.style.setProperty("--leader-card-h", cardH + "px");
       });
@@ -6534,7 +6701,9 @@
         if (overflow <= 1) return;
         const next = Math.floor(stage.getBoundingClientRect().height - overflow);
         if (next < 60) {
-          document.body.classList.add("leaders-no-room");
+          if (!document.body.classList.contains("leaders-compact")) {
+            document.body.classList.add("leaders-no-room");
+          }
           return;
         }
         document.body.classList.remove("leaders-no-room");
@@ -6677,7 +6846,10 @@
         pumpSummary();
       };
       const hasBoard = !!(event && window.StatLeaders && StatLeaders.fromScoreboard(event).length);
-      if (!event || !state.leadersOn || !window.StatLeaders || !StatLeaders.isLiveOrFinal(event) || hasBoard) {
+      const bucket = event ? statusBucket(event) : "";
+      const needLeaders = !!(event && state.leadersOn && window.StatLeaders && StatLeaders.isLiveOrFinal(event) && !hasBoard);
+      const needWp = !!(event && state.winProbOn && window.WinProb && bucket === "live" && WinProb.applies(sportOf(event)) && !WinProb.fromEvent(event));
+      if (!needLeaders && !needWp) {
         const prev = summaryCache.get(gid);
         if (prev && prev.pending) {
           summaryCache.set(gid, {
@@ -6699,8 +6871,12 @@
       }).then((data) => {
         let leaders = [];
         try { leaders = StatLeaders.fromSummary(data, event); } catch (e) { leaders = []; }
-        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: leaders, error: false });
-        if (state.leadersOn) paintLeadersFor(gid);
+        let wp = null;
+        try { wp = window.WinProb ? WinProb.fromSummary(data) : null; } catch (e) { wp = null; }
+        if (wp) wpFromSummary.set(gid, wp);
+        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: leaders, error: false, wp: wp });
+        if (needLeaders && state.leadersOn) paintLeadersFor(gid);
+        if (wp) paintWinProbFor(gid);
       }).catch(() => {
         const prev = summaryCache.get(gid);
         const keep = prev && Array.isArray(prev.leaders) ? prev.leaders : [];
@@ -7639,12 +7815,33 @@
       refreshPiBadge();
     }
 
+    function winProbCardHtml() {
+      const on = state.winProbOn !== false;
+      return '<section class="sport-card display-card">' +
+        '<div class="sport-card-head"><h3>WIN PROBABILITY</h3>' +
+        '<label class="led-toggle"><input type="checkbox" id="wp-enabled"' + (on ? " checked" : "") + '><span></span></label></div>' +
+        '<p class="settings-hint">Live games show each team\'s chance to win. Hidden before the game and after the final.</p>' +
+        '</section>';
+    }
+    function bindWinProbSettings() {
+      const inp = document.getElementById("wp-enabled");
+      if (!inp) return;
+      inp.addEventListener("change", () => {
+        state.winProbOn = !!inp.checked;
+        savePrefs();
+        document.body.classList.toggle("wp-off", !state.winProbOn);
+        if (state.view === "rotate") showResolvedSpotlight(0);
+        else renderGrid();
+      });
+    }
+
     function renderSettings() {
       if (!settingsBody) return;
-      settingsBody.innerHTML = displayCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
+      settingsBody.innerHTML = displayCardHtml() + winProbCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
       bindSettings();
       bindMessageSettings();
       bindDisplaySettings();
+      bindWinProbSettings();
       bindPiSettings();
     }
 
@@ -7943,6 +8140,7 @@
     enabledSportIds().forEach((id) => { ensureCatalog(id); });
 
     document.body.classList.toggle("leaders-off", !state.leadersOn);
+    document.body.classList.toggle("wp-off", state.winProbOn === false);
     startLeaderCycle();
     applyViewMode();
     setPaused(false);
