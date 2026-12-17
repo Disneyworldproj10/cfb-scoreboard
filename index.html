@@ -2379,21 +2379,13 @@
     .card .wp-lab { font-size: 18px; }
     body.wp-off .wp { display: none !important; }
     @media (max-height: 520px) {
-      body.led .spot { position: relative; }
       .wp {
-        position: absolute;
-        left: 8px;
-        right: 8px;
-        bottom: calc(var(--leader-card-h, 88px) + 12px);
         height: 16px;
-        margin: 0;
-        z-index: 3;
-        background: rgba(0, 0, 0, 0.92);
-        pointer-events: none;
+        margin: 0 8px;
+        z-index: 1;
       }
       .wp-lab { font-size: 15px; }
       .wp-track { height: 6px; }
-      body.leaders-no-room .wp { bottom: 4px; }
     }
     .spot-leaders {
       position: relative;
@@ -2523,6 +2515,84 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .leader, .spot-leaders.is-cycling, .leader.is-out { transition: none; }
+    }
+
+    /* Compact odds strip. Sits under the matchup and above leader cards, inside the spot so the crossfade carries it. */
+    .spot-odds,
+    .card-odds {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: "VT323", "Arial Narrow", sans-serif;
+      font-size: clamp(16px, 2.4vh, 30px);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      color: var(--led-amber, #ffb000);
+      text-shadow: 0 0 2px currentColor;
+    }
+    .spot-odds {
+      position: relative;
+      z-index: 1;
+      max-height: 2.4em;
+      padding: 2px 12px 6px;
+      margin: 0 0 10px;
+      transition: none;
+      animation: none;
+    }
+    .card-odds {
+      font-size: 22px;
+      max-height: none;
+      padding: 2px 0 0;
+      text-shadow: none;
+    }
+    .odds-spread,
+    .odds-total,
+    .odds-ml { white-space: nowrap; }
+    .odds-total { color: var(--led-cyan, #3ecbff); }
+    .odds-ml { color: var(--led-white, #f3f3f3); }
+    .spot-odds > span + span::before,
+    .card-odds > span + span::before {
+      content: "·";
+      margin: 0 0.45em;
+      color: #6a6a6a;
+      text-shadow: none;
+    }
+    .spot-odds + .spot-leaders,
+    .card-odds + .card-leaders { margin-top: 4px; }
+    body.led .card-odds { text-shadow: 0 0 2px currentColor; }
+    body.odds-off .spot-odds,
+    body.odds-off .card-odds { display: none !important; }
+    body.led:not(.odds-off) .spot:has(.spot-odds) .spot-teams { overflow: hidden; }
+    @media (max-width: 480px) and (orientation: portrait) {
+      body.led .spot-odds {
+        font-size: 17px;
+        max-height: 42px;
+        padding: 0 8px 4px;
+        margin-bottom: 12px;
+      }
+    }
+    @media (max-height: 520px) and (min-aspect-ratio: 1.5/1) {
+      body.led .spot-odds {
+        flex-wrap: nowrap;
+        font-size: 15px;
+        max-height: 20px;
+        padding: 0 8px 0;
+        margin-bottom: 14px;
+      }
+      body.led .spot:has(.spot-odds) {
+        padding-bottom: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spot-odds, .card-odds { transition: none; animation: none; }
     }
 
     /* ---- Settings (LED-styled) ---- */
@@ -3092,6 +3162,7 @@
 
   <script src="leaders.js"></script>
   <script src="winprob.js"></script>
+  <script src="odds.js"></script>
   <script>
     const ESPN_ORIGIN = "https://site.api.espn.com/apis/site/v2/sports";
     const ACC_CONFERENCE_ID = "1";
@@ -3291,6 +3362,7 @@
       message: normalizeMessagePref(savedPrefs.message),
       leadersOn: savedPrefs.leadersOn !== false,
       winProbOn: savedPrefs.winProbOn !== false,
+      oddsOn: savedPrefs.oddsOn !== false,
       piHost: normalizePiHost(savedPrefs.piHost),
     };
 
@@ -3311,6 +3383,7 @@
           message: state.message,
           leadersOn: state.leadersOn,
           winProbOn: state.winProbOn,
+          oddsOn: state.oddsOn,
           piHost: state.piHost,
         }));
       } catch {}
@@ -5472,6 +5545,7 @@
           "</div>" +
           competitors.map((c) => teamRow(c, possessionId, isFinal, isPre)).join("") +
           winProbHtml(event) +
+          oddsMarkup(event, "card") +
           leadersMarkup(event, "card") +
           '<div class="card-foot">' +
             '<span class="play">' + escapeHtml(footLeft) + "</span>" +
@@ -5979,9 +6053,13 @@
       if (!node) return;
       if (existing) existing.replaceWith(node);
       else {
-        const leaders = root.querySelector(".spot-leaders, .card-leaders");
+        const odds = root.querySelector(":scope > .spot-odds, :scope > .card-odds");
+        const leaders = root.querySelector(":scope > .spot-leaders, :scope > .card-leaders");
         const teams = root.querySelector(".spot-teams");
-        if (leaders) leaders.insertAdjacentElement("beforebegin", node);
+        const foot = root.querySelector(":scope > .card-foot");
+        if (odds) odds.insertAdjacentElement("beforebegin", node);
+        else if (leaders) leaders.insertAdjacentElement("beforebegin", node);
+        else if (foot) foot.insertAdjacentElement("beforebegin", node);
         else if (teams) teams.insertAdjacentElement("afterend", node);
         else root.appendChild(node);
       }
@@ -5996,18 +6074,7 @@
       });
     }
     function noteWinProb(event) {
-      if (!state.winProbOn || !window.WinProb || !event) return;
-      if (statusBucket(event) !== "live" || !WinProb.applies(sportOf(event))) return;
-      if (WinProb.fromEvent(event)) return;
-      const gid = gameId(event);
-      if (!gid) return;
-      const last = noteWinProb.at.get(gid) || 0;
-      if (Date.now() - last < 10000) return;
-      noteWinProb.at.set(gid, Date.now());
-      if (summaryWait.has(gid) || summaryQueue.indexOf(gid) >= 0) return;
-      summaryQueue.push(gid);
-      summaryWait.add(gid);
-      pumpSummary();
+      noteSummary(event);
     }
     noteWinProb.at = new Map();
 
@@ -6083,6 +6150,7 @@
             spotTeamHtml(home, possessionId, isFinal, isPre) +
           "</div>" +
           winProbHtml(event) +
+          oddsMarkup(event, "spot") +
           leadersMarkup(event, "spot") +
         "</article>"
       );
@@ -6454,6 +6522,7 @@
       const midScores = root.querySelectorAll(".spot-scores > .led-score-slot:not(.spot-dash-slot) > canvas.led-size-score");
       if (midScores[0] && setLedCanvasData(midScores[0], { text: awayScore, color: awayColor, align: "right" })) dirty = true;
       if (midScores[1] && setLedCanvasData(midScores[1], { text: homeScore, color: homeColor, align: "left" })) dirty = true;
+      if (syncOdds(root, event)) dirty = true;
       if (syncLeaders(root, event)) dirty = true;
       syncWinProb(root, event);
       noteWinProb(event);
@@ -6481,12 +6550,12 @@
       if (same && !animDir) {
         patchSpotlight(existing, event);
         armNewLeaderStrips(existing);
-        noteLeadersVisible(event);
+        noteSummary(event);
         return;
       }
       mountStageChild(parseHtmlNode(spotlightHtml(event)), animDir);
       armNewLeaderStrips(stageEl);
-      noteLeadersVisible(event);
+      noteSummary(event);
       noteWinProb(event);
     }
 
@@ -6538,6 +6607,75 @@
       }
     }
 
+    function cachedPickOdds(event) {
+      const hit = summaryCache.get(gameId(event));
+      if (!hit || !hit.odds) return null;
+      return hit.odds;
+    }
+
+    function visibleOdds(event) {
+      try {
+        if (!window.GameOdds || isRace(event)) return null;
+        return GameOdds.displayOdds(event, cachedPickOdds(event));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function oddsMarkup(event, variant) {
+      try {
+        if (isRace(event) || !window.GameOdds) return "";
+        return GameOdds.renderOddsHtml(visibleOdds(event), variant);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function directOddsStrip(root) {
+      const want = root.classList.contains("card") ? "card-odds" : "spot-odds";
+      for (const el of root.children) {
+        if (el.classList && el.classList.contains(want)) return el;
+      }
+      return null;
+    }
+
+    function syncOdds(root, event) {
+      if (!root || !event || isRace(event)) return false;
+      const card = root.classList.contains("card");
+      const existing = directOddsStrip(root);
+      let html = "";
+      try { html = oddsMarkup(event, card ? "card" : "spot"); } catch (e) { html = ""; }
+      if (!html) {
+        if (existing) { existing.remove(); return true; }
+        return false;
+      }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      const node = tmp.firstElementChild;
+      if (!node) return false;
+      if (existing && existing.getAttribute("data-sig") === node.getAttribute("data-sig")) return false;
+      if (existing) existing.replaceWith(node);
+      else if (card) {
+        const wp = root.querySelector(":scope > .wp");
+        const leaders = directLeaderStrip(root);
+        const foot = root.querySelector(".card-foot");
+        if (wp) wp.insertAdjacentElement("afterend", node);
+        else if (leaders) leaders.insertAdjacentElement("beforebegin", node);
+        else if (foot) foot.insertAdjacentElement("beforebegin", node);
+        else root.appendChild(node);
+      } else {
+        const wp = root.querySelector(":scope > .wp");
+        const leaders = directLeaderStrip(root);
+        const teams = root.querySelector(".spot-teams");
+        if (wp) wp.insertAdjacentElement("afterend", node);
+        else if (leaders) leaders.insertAdjacentElement("beforebegin", node);
+        else if (teams) teams.insertAdjacentElement("afterend", node);
+        else root.appendChild(node);
+      }
+      requestAnimationFrame(() => { try { seatLeadersAboveTicker(); } catch (e) {} });
+      return true;
+    }
+
     function directLeaderStrip(root) {
       const want = root.classList.contains("card") ? "card-leaders" : "spot-leaders";
       for (const el of root.children) {
@@ -6568,8 +6706,12 @@
         if (foot) foot.insertAdjacentElement("beforebegin", node);
         else root.appendChild(node);
       } else {
+        const odds = root.querySelector(":scope > .spot-odds");
+        const wp = root.querySelector(":scope > .wp");
         const teams = root.querySelector(".spot-teams");
-        if (teams) teams.insertAdjacentElement("afterend", node);
+        if (odds) odds.insertAdjacentElement("afterend", node);
+        else if (wp) wp.insertAdjacentElement("afterend", node);
+        else if (teams) teams.insertAdjacentElement("afterend", node);
         else root.appendChild(node);
       }
       armLeaderStrip(node);
@@ -6822,10 +6964,65 @@
       });
     }
 
+    function paintOddsFor(gid) {
+      let sel = "[data-id=\"" + gid + "\"]";
+      try { sel = "[data-id=\"" + CSS.escape(gid) + "\"]"; } catch (e) {}
+      document.querySelectorAll(sel).forEach((root) => {
+        if (!root.classList.contains("spot") && !root.classList.contains("card")) return;
+        const ev = state.events.find((item) => gameId(item) === gid);
+        if (ev) syncOdds(root, ev);
+      });
+    }
+
+    function leaderWantsSummary(event) {
+      if (!event || !state.leadersOn || !window.StatLeaders) return false;
+      if (!StatLeaders.sportUsesSummary(sportOf(event))) return false;
+      if (!StatLeaders.isLiveOrFinal(event)) return false;
+      if (StatLeaders.fromScoreboard(event).length) return false;
+      return true;
+    }
+
+    function oddsWantsSummary(event) {
+      if (!event || !state.oddsOn || !window.GameOdds || isRace(event)) return false;
+      return GameOdds.wantsSummary(event);
+    }
+
+    function wpWantsSummary(event) {
+      if (!event || state.winProbOn === false || !window.WinProb || isRace(event)) return false;
+      if (statusBucket(event) !== "live" || !WinProb.applies(sportOf(event))) return false;
+      if (WinProb.fromEvent(event)) return false;
+      return true;
+    }
+
+    function rememberSummary(gid, prev, patch) {
+      const base = prev && typeof prev === "object" ? prev : {};
+      summaryCache.set(gid, {
+        pending: false,
+        at: base.at || 0,
+        leaders: Array.isArray(base.leaders) ? base.leaders : [],
+        odds: base.odds || null,
+        oddsChecked: !!base.oddsChecked,
+        oddsAt: base.oddsAt || 0,
+        oddsError: !!base.oddsError,
+        error: !!base.error,
+        wp: base.wp || null,
+        wpAt: base.wpAt || 0,
+        ...patch
+      });
+    }
+
+    function summaryJob(gid) {
+      for (let i = 0; i < summaryQueue.length; i++) {
+        const job = summaryQueue[i];
+        if (job && typeof job === "object" && job.gid === gid) return job;
+      }
+      return null;
+    }
+
     function pumpSummary() {
       if (summaryActive >= 1) return;
       if (!summaryQueue.length) return;
-      const gap = window.StatLeaders ? StatLeaders.SUMMARY_GAP_MS : 400;
+      const gap = (window.StatLeaders && StatLeaders.SUMMARY_GAP_MS) || (window.GameOdds && GameOdds.SUMMARY_GAP_MS) || 400;
       const wait = window.StatLeaders ? StatLeaders.summaryDelay(summaryLastDone, Date.now(), gap) : 0;
       if (wait > 0) {
         if (!summaryTimer) {
@@ -6836,7 +7033,11 @@
         }
         return;
       }
-      const gid = summaryQueue.shift();
+      const job = summaryQueue.shift();
+      const gid = job && typeof job === "object" ? job.gid : job;
+      const queuedLeaders = !!(job && typeof job === "object" && job.leaders);
+      const queuedOdds = !!(job && typeof job === "object" && job.odds);
+      const queuedWp = !!(job && typeof job === "object" && job.wp);
       summaryActive++;
       const event = state.events.find((item) => gameId(item) === gid);
       const finish = () => {
@@ -6845,20 +7046,12 @@
         summaryWait.delete(gid);
         pumpSummary();
       };
-      const hasBoard = !!(event && window.StatLeaders && StatLeaders.fromScoreboard(event).length);
-      const bucket = event ? statusBucket(event) : "";
-      const needLeaders = !!(event && state.leadersOn && window.StatLeaders && StatLeaders.isLiveOrFinal(event) && !hasBoard);
-      const needWp = !!(event && state.winProbOn && window.WinProb && bucket === "live" && WinProb.applies(sportOf(event)) && !WinProb.fromEvent(event));
-      if (!needLeaders && !needWp) {
+      const wantLeaders = queuedLeaders && leaderWantsSummary(event);
+      const wantOdds = queuedOdds && oddsWantsSummary(event);
+      const wantWp = queuedWp && wpWantsSummary(event);
+      if (!event || (!wantLeaders && !wantOdds && !wantWp)) {
         const prev = summaryCache.get(gid);
-        if (prev && prev.pending) {
-          summaryCache.set(gid, {
-            pending: false,
-            at: prev.at || 0,
-            leaders: Array.isArray(prev.leaders) ? prev.leaders : [],
-            error: !!prev.error
-          });
-        }
+        if (prev && prev.pending) rememberSummary(gid, prev, { pending: false });
         finish();
         return;
       }
@@ -6869,39 +7062,92 @@
         if (!res.ok) throw new Error("summary " + res.status);
         return res.json();
       }).then((data) => {
-        let leaders = [];
-        try { leaders = StatLeaders.fromSummary(data, event); } catch (e) { leaders = []; }
-        let wp = null;
-        try { wp = window.WinProb ? WinProb.fromSummary(data) : null; } catch (e) { wp = null; }
-        if (wp) wpFromSummary.set(gid, wp);
-        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: leaders, error: false, wp: wp });
-        if (needLeaders && state.leadersOn) paintLeadersFor(gid);
-        if (wp) paintWinProbFor(gid);
+        const prev = summaryCache.get(gid) || {};
+        let leaders = Array.isArray(prev.leaders) ? prev.leaders : [];
+        if (wantLeaders && window.StatLeaders) {
+          try { leaders = StatLeaders.fromSummary(data, event); } catch (e) { leaders = []; }
+        }
+        let odds = prev.odds || null;
+        let oddsChecked = !!prev.oddsChecked;
+        if (wantOdds && window.GameOdds) {
+          try { odds = GameOdds.fromPickcenter(data, event); } catch (e) { odds = null; }
+          oddsChecked = true;
+        }
+        let wp = prev.wp || null;
+        if (wantWp && window.WinProb) {
+          try { wp = WinProb.fromSummary(data); } catch (e) { wp = null; }
+          if (wp) wpFromSummary.set(gid, wp);
+        }
+        rememberSummary(gid, prev, {
+          pending: false,
+          at: wantLeaders ? Date.now() : (prev.at || 0),
+          leaders: leaders,
+          odds: odds,
+          oddsChecked: oddsChecked,
+          oddsAt: wantOdds ? Date.now() : (prev.oddsAt || 0),
+          oddsError: false,
+          error: false,
+          wp: wp,
+          wpAt: wantWp ? Date.now() : (prev.wpAt || 0)
+        });
+        if (state.leadersOn && wantLeaders) paintLeadersFor(gid);
+        if (state.oddsOn && wantOdds) paintOddsFor(gid);
+        if (state.winProbOn !== false && wp) paintWinProbFor(gid);
       }).catch(() => {
-        const prev = summaryCache.get(gid);
-        const keep = prev && Array.isArray(prev.leaders) ? prev.leaders : [];
-        summaryCache.set(gid, { pending: false, at: Date.now(), leaders: keep, error: true });
+        const prev = summaryCache.get(gid) || {};
+        rememberSummary(gid, prev, {
+          pending: false,
+          at: wantLeaders ? Date.now() : (prev.at || 0),
+          leaders: Array.isArray(prev.leaders) ? prev.leaders : [],
+          odds: prev.odds || null,
+          oddsChecked: wantOdds ? true : !!prev.oddsChecked,
+          oddsAt: wantOdds ? Date.now() : (prev.oddsAt || 0),
+          oddsError: wantOdds ? true : !!prev.oddsError,
+          error: wantLeaders ? true : !!prev.error,
+          wp: prev.wp || null,
+          wpAt: wantWp ? Date.now() : (prev.wpAt || 0)
+        });
       }).finally(finish);
     }
 
-    function noteLeadersVisible(event) {
+    function noteSummary(event) {
       try {
-        if (!event || !state.leadersOn || !window.StatLeaders) return;
-        if (!StatLeaders.sportUsesSummary(sportOf(event))) return;
-        if (!StatLeaders.isLiveOrFinal(event)) return;
-        if (StatLeaders.fromScoreboard(event).length) return;
+        if (!event) return;
         const gid = gameId(event);
-        if (!gid || summaryWait.has(gid)) return;
-        if (!StatLeaders.shouldFetchSummary(summaryCache.get(gid), Date.now(), statusBucket(event))) return;
+        if (!gid) return;
         const prev = summaryCache.get(gid);
+        const now = Date.now();
+        const bucket = statusBucket(event);
+        const wantLeaders = leaderWantsSummary(event) &&
+          (!window.StatLeaders || StatLeaders.shouldFetchSummary(prev, now, bucket));
+        const wantOdds = oddsWantsSummary(event) &&
+          (!window.GameOdds || GameOdds.needsSummary(event, prev, now));
+        const wpDue = !noteWinProb.at.get(gid) || (now - noteWinProb.at.get(gid) >= 10000);
+        const wantWp = wpWantsSummary(event) && wpDue;
+        if (summaryWait.has(gid)) {
+          const queued = summaryJob(gid);
+          if (queued && wantWp) {
+            queued.wp = true;
+            noteWinProb.at.set(gid, now);
+          }
+          return;
+        }
+        if (!wantLeaders && !wantOdds && !wantWp) return;
+        if (wantWp) noteWinProb.at.set(gid, now);
         summaryWait.add(gid);
-        summaryCache.set(gid, {
+        rememberSummary(gid, prev, {
           pending: true,
           at: prev && prev.at ? prev.at : 0,
           leaders: prev && Array.isArray(prev.leaders) ? prev.leaders : [],
-          error: false
+          odds: prev && prev.odds ? prev.odds : null,
+          oddsChecked: !!(prev && prev.oddsChecked),
+          oddsAt: prev && prev.oddsAt ? prev.oddsAt : 0,
+          oddsError: !!(prev && prev.oddsError),
+          error: false,
+          wp: prev && prev.wp ? prev.wp : null,
+          wpAt: prev && prev.wpAt ? prev.wpAt : 0
         });
-        summaryQueue.push(gid);
+        summaryQueue.push({ gid: gid, leaders: wantLeaders, odds: wantOdds, wp: wantWp });
         pumpSummary();
       } catch (e) {}
     }
@@ -6914,22 +7160,34 @@
             if (!en.isIntersecting) return;
             const id = en.target.getAttribute("data-id");
             const ev = state.events.find((item) => gameId(item) === id);
-            if (ev) noteLeadersVisible(ev);
+            if (ev) noteSummary(ev);
           });
         }, { root: null, rootMargin: "160px", threshold: 0.05 });
       }
       leaderObserver.disconnect();
-      if (state.view !== "grid" || !state.leadersOn) return;
+      if (state.view !== "grid" || (!state.leadersOn && !state.oddsOn && state.winProbOn === false)) return;
       document.querySelectorAll("#grid-view .card[data-id]").forEach((el) => leaderObserver.observe(el));
+    }
+
+    function refreshOddsView() {
+      if (state.view === "rotate") showResolvedSpotlight(0);
+      else renderGrid();
     }
 
     function setLeadersEnabled(on) {
       state.leadersOn = !!on;
       savePrefs();
       document.body.classList.toggle("leaders-off", !state.leadersOn);
-      if (!state.leadersOn) summaryQueue.length = 0;
-      if (state.view === "rotate") showResolvedSpotlight(0);
-      else renderGrid();
+      if (!state.leadersOn && !state.oddsOn && state.winProbOn === false) summaryQueue.length = 0;
+      refreshOddsView();
+    }
+
+    function setOddsEnabled(on) {
+      state.oddsOn = !!on;
+      savePrefs();
+      document.body.classList.toggle("odds-off", !state.oddsOn);
+      if (!state.oddsOn && !state.leadersOn && state.winProbOn === false) summaryQueue.length = 0;
+      refreshOddsView();
     }
 
 
@@ -7740,17 +7998,24 @@
 
     function displayCardHtml() {
       const on = state.leadersOn !== false;
+      const odds = state.oddsOn !== false;
       return '<section class="sport-card display-card">' +
         '<div class="sport-card-head"><h3>STAT LEADERS</h3>' +
         '<label class="led-toggle"><input type="checkbox" id="leaders-enabled"' + (on ? " checked" : "") + '><span></span></label></div>' +
         '<p class="settings-hint">Live and final team games show passing, rushing, and receiving leaders, or points, rebounds, and assists. A phone rotates one large card at a time. A desktop shows them side by side. Pregame games keep the cards hidden. A missing headshot uses the team logo. Racing does not show stat leaders.</p>' +
+        '</section>' +
+        '<section class="sport-card display-card">' +
+        '<div class="sport-card-head"><h3>GAME ODDS</h3>' +
+        '<label class="led-toggle"><input type="checkbox" id="odds-enabled" aria-label="Game odds"' + (odds ? " checked" : "") + '><span></span></label></div>' +
+        '<p class="settings-hint">Pregame and live team games show the spread, over/under, and moneyline. Final games and racing stay clear.</p>' +
         '</section>';
     }
 
     function bindDisplaySettings() {
       const inp = document.getElementById("leaders-enabled");
-      if (!inp) return;
-      inp.addEventListener("change", () => setLeadersEnabled(inp.checked));
+      if (inp) inp.addEventListener("change", () => setLeadersEnabled(inp.checked));
+      const odds = document.getElementById("odds-enabled");
+      if (odds) odds.addEventListener("change", () => setOddsEnabled(odds.checked));
     }
 
     function piCardHtml() {
@@ -7830,6 +8095,7 @@
         state.winProbOn = !!inp.checked;
         savePrefs();
         document.body.classList.toggle("wp-off", !state.winProbOn);
+        if (!state.winProbOn && !state.leadersOn && !state.oddsOn) summaryQueue.length = 0;
         if (state.view === "rotate") showResolvedSpotlight(0);
         else renderGrid();
       });
@@ -8141,6 +8407,7 @@
 
     document.body.classList.toggle("leaders-off", !state.leadersOn);
     document.body.classList.toggle("wp-off", state.winProbOn === false);
+    document.body.classList.toggle("odds-off", !state.oddsOn);
     startLeaderCycle();
     applyViewMode();
     setPaused(false);
