@@ -2888,6 +2888,150 @@
       display: block;
     }
     body.led .spotlight-shell:has(.msg-screen) > .led-grid { opacity: 0; }
+    body.led .standings-screen {
+      position: relative;
+      flex: 1 1 0;
+      align-self: stretch;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-sizing: border-box;
+      touch-action: none;
+      background: #000;
+      z-index: 1;
+      color: #f3f3f3;
+      font-family: "VT323", monospace;
+      padding: var(--st-pad-y, 0px) 0;
+    }
+    .spotlight-stage > .standings-screen.spot-incoming,
+    .spotlight-stage > .standings-screen.spot-pending {
+      position: absolute;
+      inset: 0;
+    }
+    body.led .spotlight-shell:has(.standings-screen) > .led-grid { opacity: 0.18; }
+    body.led .st-head {
+      flex: 0 0 var(--st-header, 44px);
+      height: var(--st-header, 44px);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      background: var(--status-band, #0b1a3a);
+      border-bottom: 1px solid var(--status-band-edge, #2a4a78);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    body.led .st-titlebar {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      padding: 0 var(--st-pad-x, 8px);
+    }
+    body.led .st-tag {
+      flex: 0 0 auto;
+      color: var(--led-cyan, #3ecbff);
+      font-family: "Press Start 2P", monospace;
+      font-size: max(8px, calc(var(--st-label, 11px) * 0.72));
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+    body.led .st-title {
+      min-width: 0;
+      color: var(--led-amber, #ffb000);
+      font-size: var(--st-title, 22px);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.led .st-label-grid,
+    body.led .st-body {
+      display: grid;
+      grid-template-columns: repeat(var(--st-cols, 1), minmax(0, 1fr));
+      column-gap: var(--st-gap, 8px);
+      padding: 0 var(--st-pad-x, 8px);
+      box-sizing: border-box;
+    }
+    body.led .st-label-grid {
+      flex: 0 0 auto;
+      min-height: 0;
+    }
+    body.led .st-labels,
+    body.led .st-row {
+      display: grid;
+      grid-template-columns: var(--st-grid);
+      column-gap: 4px;
+      align-items: center;
+      min-width: 0;
+      min-height: 0;
+    }
+    body.led .st-labels {
+      color: #8ea0b8;
+      font-size: var(--st-label, 11px);
+      line-height: 1;
+      letter-spacing: 0.06em;
+      overflow: hidden;
+    }
+    body.led .st-labels span,
+    body.led .st-row > span {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    body.led .st-body {
+      flex: 1 1 0;
+      min-height: 0;
+      grid-template-rows: repeat(var(--st-rows, 1), minmax(0, 1fr));
+      grid-auto-flow: column;
+      padding-bottom: 2px;
+    }
+    body.led .st-row {
+      font-size: var(--st-font, 16px);
+      line-height: 1;
+      overflow: hidden;
+    }
+    body.led .st-row:nth-child(odd) { background: #0c0c0c; }
+    body.led .st-row:nth-child(even) { background: #121212; }
+    body.led .st-rank {
+      color: var(--led-amber, #ffb000);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    body.led .st-name { color: #f3f3f3; text-overflow: ellipsis; }
+    body.led .st-full { display: none; color: #c5d0de; }
+    body.led .standings-screen.is-full-names .st-full { display: inline; }
+    body.led .st-stat {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #f3f3f3;
+    }
+    body.led .st-stat .is-win,
+    body.led .is-win { color: var(--led-green, #00ff55); }
+    body.led .st-stat .is-loss,
+    body.led .is-loss { color: var(--led-red, #ff2a2a); }
+    body.led .standings-screen .st-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      overflow: hidden;
+    }
+    body.led .standings-screen .led-logo-box,
+    body.led[data-led-layout] .standings-screen .led-logo-box {
+      width: var(--st-logo, 22px) !important;
+      height: var(--st-logo, 22px) !important;
+      max-width: var(--st-logo, 22px) !important;
+      max-height: 86% !important;
+      flex: 0 0 auto;
+    }
     body.week-hidden .week-label,
     body.week-hidden #week-select { display: none; }
     .spot-sport-tag { display: none; }
@@ -3042,6 +3186,7 @@
   </div>
 
   <script src="leaders.js"></script>
+  <script src="standings.js"></script>
   <script>
     const ESPN_ORIGIN = "https://site.api.espn.com/apis/site/v2/sports";
     const ACC_CONFERENCE_ID = "1";
@@ -3240,6 +3385,10 @@
       sportErrors: {},
       message: normalizeMessagePref(savedPrefs.message),
       leadersOn: savedPrefs.leadersOn !== false,
+      rankingsOn: savedPrefs.rankingsOn !== false,
+      standingsBoards: { cfb: [], cbb: [], nfl: [], nba: [], cfbAp: null, cbbAp: null },
+      standingsAt: 0,
+      standingsKey: "",
       piHost: normalizePiHost(savedPrefs.piHost),
     };
 
@@ -3259,6 +3408,7 @@
           sports: state.sports,
           message: state.message,
           leadersOn: state.leadersOn,
+          rankingsOn: state.rankingsOn,
           piHost: state.piHost,
         }));
       } catch {}
@@ -5982,14 +6132,67 @@
     function isMessageSlide(item) {
       return !!(item && (item._kind === "message" || item === MESSAGE_SLIDE_ID || item.id === MESSAGE_SLIDE_ID));
     }
+    function isStandingsSlide(item) {
+      return !!(item && item._kind === "standings");
+    }
     function rotateItemId(item) {
       if (isMessageSlide(item)) return MESSAGE_SLIDE_ID;
+      if (isStandingsSlide(item)) return item.id;
       return gameId(item);
+    }
+    function rankingsSportIds() {
+      return enabledSportIds().filter((id) => window.TeamStandings && TeamStandings.URLS[id]);
+    }
+    function standingsFetchKey() {
+      return rankingsSportIds().join(",");
+    }
+    function standingsSlides() {
+      if (state.rankingsOn === false || !window.TeamStandings) return [];
+      const filter = state.filter;
+      const slides = [];
+      rankingsSportIds().forEach((id) => {
+        if (filter && filter !== "all" && filter !== "acc" && filter !== "top25" && filter !== id) return;
+        let boards = (state.standingsBoards && state.standingsBoards[id]) || [];
+        if (id === "cfb" || id === "cbb") {
+          const picked = state.sports[id] && state.sports[id].conferences;
+          boards = TeamStandings.filterConferences(boards, picked && picked.length ? picked : null, id);
+          const ap = state.standingsBoards[id + "Ap"];
+          if (ap && ap.teams && ap.teams.length) boards = boards.concat([ap]);
+        }
+        boards.forEach((board) => {
+          if (!board || !board.teams || !board.teams.length) return;
+          slides.push({
+            _kind: "standings",
+            id: "standings:" + id + ":" + board.id,
+            sport: id,
+            board: board
+          });
+        });
+      });
+      return slides;
     }
     function rotateItems() {
       const games = filteredGames();
-      if (messageSlideEnabled()) return games.concat(messageSlideItem());
-      return games;
+      const slides = standingsSlides();
+      const buckets = [];
+      const index = {};
+      const bucket = (sport) => {
+        if (!index[sport]) {
+          index[sport] = { sport: sport, games: [], slides: [] };
+          buckets.push(index[sport]);
+        }
+        return index[sport];
+      };
+      games.forEach((game) => bucket(sportOf(game)).games.push(game));
+      slides.forEach((slide) => bucket(slide.sport).slides.push(slide));
+      buckets.sort((a, b) => SPORT_ORDER.indexOf(a.sport) - SPORT_ORDER.indexOf(b.sport));
+      const items = [];
+      buckets.forEach((group) => {
+        group.games.forEach((game) => items.push(game));
+        group.slides.forEach((slide) => items.push(slide));
+      });
+      if (messageSlideEnabled()) items.push(messageSlideItem());
+      return items;
     }
 
     function resolveIndex(items) {
@@ -6938,6 +7141,54 @@
       mountStageChild(parseHtmlNode(messageScreenHtml()), animDir);
     }
 
+    function stageBox() {
+      const w = stageEl && stageEl.clientWidth ? stageEl.clientWidth : window.innerWidth;
+      const h = stageEl && stageEl.clientHeight ? stageEl.clientHeight : Math.max(200, window.innerHeight - 80);
+      return { width: Math.max(1, w), height: Math.max(1, h) };
+    }
+    function standingsHtml(item) {
+      const box = stageBox();
+      const layout = TeamStandings.layoutBoard({
+        teamCount: item.board.teams.length,
+        kind: item.board.kind,
+        width: box.width,
+        height: box.height
+      });
+      return TeamStandings.renderBoard(item.board, layout);
+    }
+    function paintStandingsSlide(item, animDir, attempt) {
+      if (!item || !item.board || !window.TeamStandings) return;
+      const box = stageBox();
+      if ((box.width < 40 || box.height < 40) && attempt !== 1) {
+        requestAnimationFrame(() => paintStandingsSlide(item, animDir, 1));
+        return;
+      }
+      const html = standingsHtml(item);
+      const existing = stageEl.querySelector(".standings-screen:not(.spot-pending)");
+      const same = existing && existing.getAttribute("data-id") === item.id && !animDir;
+      if (same) {
+        const next = parseHtmlNode(html);
+        if (!next) return;
+        if (existing.getAttribute("data-columns") !== next.getAttribute("data-columns") ||
+            existing.getAttribute("data-teams") !== next.getAttribute("data-teams") ||
+            existing.getAttribute("style") !== next.getAttribute("style") ||
+            existing.textContent !== next.textContent) {
+          existing.replaceWith(next);
+        }
+        return;
+      }
+      stopMessageScroll();
+      mountStageChild(parseHtmlNode(html), animDir);
+    }
+    function paintRotateItem(item, animDir) {
+      if (isMessageSlide(item)) paintMessageSlide(animDir);
+      else if (isStandingsSlide(item)) paintStandingsSlide(item, animDir);
+      else {
+        stopMessageScroll();
+        paintSpotlight(item, animDir);
+      }
+    }
+
 
     function noGamesBoardHtml() {
       const ids = state.filter && state.filter !== "all" ? [state.filter] : enabledSportIds();
@@ -6973,15 +7224,20 @@
       }
       const index = resolveIndex(items);
       state.currentGameId = rotateItemId(items[index]);
-      if (isMessageSlide(items[index])) {
+      const item = items[index];
+      if (isMessageSlide(item)) {
         const currentEl = stageEl.querySelector(".msg-screen");
         const same = currentEl && currentEl.getAttribute("data-id") === MESSAGE_SLIDE_ID;
         paintMessageSlide(same ? 0 : animDir);
+      } else if (isStandingsSlide(item)) {
+        const currentEl = stageEl.querySelector(".standings-screen");
+        const same = currentEl && currentEl.getAttribute("data-id") === item.id;
+        paintStandingsSlide(item, same ? 0 : animDir);
       } else {
         stopMessageScroll();
         const currentEl = stageEl.querySelector(".spot");
         const sameGame = currentEl && currentEl.getAttribute("data-id") === state.currentGameId;
-        paintSpotlight(items[index], sameGame ? 0 : animDir);
+        paintSpotlight(item, sameGame ? 0 : animDir);
       }
       updateRotateChrome(items, index);
     }
@@ -6993,8 +7249,7 @@
       let i = resolveIndex(items);
       i = (i + dir + items.length) % items.length;
       state.currentGameId = rotateItemId(items[i]);
-      if (isMessageSlide(items[i])) paintMessageSlide(dir);
-      else { stopMessageScroll(); paintSpotlight(items[i], dir); }
+      paintRotateItem(items[i], dir);
       updateRotateChrome(items, i);
       if (!state.paused) scheduleRotate();
       else {
@@ -7138,7 +7393,7 @@
     function render() {
       updateCounts();
       updateTicker();
-      if (state.error && !state.events.length && !messageSlideEnabled()) {
+      if (state.error && !state.events.length && !messageSlideEnabled() && !standingsSlides().length) {
         stopRotate();
         const errHtml =
           '<div class="msg error"><h2>Couldn’t load scores</h2><p>' +
@@ -7192,7 +7447,9 @@
         }
       }
       try {
+        const standingsPromise = refreshStandings(false);
         const data = await fetchScoreboard();
+        await standingsPromise;
         const incoming = data.events || [];
         const alerts = state.alertsOn
           ? detectScoreAlerts(state.scoreSnap, incoming, state.filter)
@@ -7232,8 +7489,9 @@
         b.setAttribute("aria-selected", b.dataset.filter === state.filter ? "true" : "false")
       );
       const games = filteredGames();
-      if (!games.some((g) => gameId(g) === String(state.currentGameId))) {
-        state.currentGameId = games[0] ? gameId(games[0]) : null;
+      const items = rotateItems();
+      if (!items.some((item) => rotateItemId(item) === String(state.currentGameId))) {
+        state.currentGameId = items[0] ? rotateItemId(items[0]) : (games[0] ? gameId(games[0]) : null);
       }
       state.alertQueue = state.alertQueue.filter((it) =>
         games.some((g) => gameId(g) === String(it.gameId))
@@ -7374,6 +7632,7 @@
         paintLedTreeAfterLayout(document);
         startTickerLoop();
         refreshLeaderModes();
+        relayoutStandings();
         requestAnimationFrame(() => {
           layoutLeaderSlot();
           refreshLeaderModes();
@@ -7641,11 +7900,86 @@
 
     function renderSettings() {
       if (!settingsBody) return;
-      settingsBody.innerHTML = displayCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
+      settingsBody.innerHTML = displayCardHtml() + rankingsCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
       bindSettings();
       bindMessageSettings();
       bindDisplaySettings();
+      bindRankingsSettings();
       bindPiSettings();
+    }
+
+    function rankingsCardHtml() {
+      const on = state.rankingsOn !== false;
+      return '<section class="sport-card display-card rankings-card' + (on ? " is-on" : "") + '">' +
+        '<div class="sport-card-head"><h3>TEAM RANKINGS / STANDINGS</h3>' +
+        '<label class="led-toggle"><input type="checkbox" id="rankings-enabled" aria-label="Team rankings / standings"' + (on ? " checked" : "") + '><span></span></label></div>' +
+        '<p class="settings-hint">When on, each enabled sport adds standings pages to the rotation. The NFL shows all eight divisions. The NBA shows all six divisions. NCAA football and men\'s basketball show the conferences you select, or the major conferences when none are selected, plus the AP Top 25. Each page fits on one screen above the ticker. This choice is saved on this device.</p>' +
+        '</section>';
+    }
+    function bindRankingsSettings() {
+      const inp = document.getElementById("rankings-enabled");
+      if (!inp) return;
+      inp.addEventListener("change", () => setRankingsEnabled(inp.checked));
+    }
+    function setRankingsEnabled(on) {
+      state.rankingsOn = !!on;
+      savePrefs();
+      const card = settingsBody && settingsBody.querySelector(".rankings-card");
+      if (card) card.classList.toggle("is-on", state.rankingsOn);
+      if (!state.rankingsOn) {
+        if (String(state.currentGameId || "").indexOf("standings:") === 0) state.currentGameId = null;
+        if (state.view === "rotate" && !state.alertActive) {
+          showResolvedSpotlight(0);
+          if (!state.paused) scheduleRotate();
+        }
+        return;
+      }
+      refreshStandings(true).then(() => {
+        if (state.view === "rotate" && !state.alertActive) {
+          showResolvedSpotlight(0);
+          if (!state.paused && !state.rotateTimer) scheduleRotate();
+        }
+      });
+    }
+    function relayoutStandings() {
+      if (state.view !== "rotate" || state.alertActive) return;
+      const item = rotateItems().find((it) => rotateItemId(it) === String(state.currentGameId));
+      if (item && isStandingsSlide(item)) paintStandingsSlide(item, 0);
+    }
+    async function refreshStandings(force) {
+      if (!window.TeamStandings || state.rankingsOn === false) return;
+      const key = standingsFetchKey();
+      const now = Date.now();
+      if (!force && state.standingsKey === key && state.standingsAt && (now - state.standingsAt) < 180000) return;
+      const ids = rankingsSportIds();
+      const next = {
+        cfb: (state.standingsBoards && state.standingsBoards.cfb) || [],
+        cbb: (state.standingsBoards && state.standingsBoards.cbb) || [],
+        nfl: (state.standingsBoards && state.standingsBoards.nfl) || [],
+        nba: (state.standingsBoards && state.standingsBoards.nba) || [],
+        cfbAp: state.standingsBoards ? state.standingsBoards.cfbAp : null,
+        cbbAp: state.standingsBoards ? state.standingsBoards.cbbAp : null
+      };
+      await Promise.all(ids.map(async (id) => {
+        const url = TeamStandings.URLS[id];
+        try {
+          const data = await fetchJsonQuiet(url + (url.indexOf("?") >= 0 ? "&" : "?") + "_=" + now);
+          next[id] = TeamStandings.boardsFromStandings(data, id, { all: true });
+        } catch (err) {
+          console.warn("standings", id, err);
+        }
+        const rankUrl = TeamStandings.URLS[id + "Rankings"];
+        if (!rankUrl) return;
+        try {
+          const ranks = await fetchJsonQuiet(rankUrl + "?_=" + now);
+          next[id + "Ap"] = TeamStandings.boardFromRankings(ranks, id);
+        } catch (err) {
+          console.warn("rankings", id, err);
+        }
+      }));
+      state.standingsBoards = next;
+      state.standingsKey = key;
+      state.standingsAt = Date.now();
     }
 
     function messageCardHtml() {
@@ -7937,6 +8271,29 @@
     settingsOverlay.addEventListener("click", (e) => { if (e.target === settingsOverlay) closeSettings(); });
 
     loadCatalogCache();
+    window.__cfbStandings = {
+      setEnabled: function (on) { setRankingsEnabled(!!on); return state.rankingsOn !== false; },
+      enabled: function () { return state.rankingsOn !== false; },
+      slides: function () {
+        return standingsSlides().map(function (slide) {
+          return { id: slide.id, sport: slide.sport, name: slide.board.name, teams: slide.board.teams.length, kind: slide.board.kind };
+        });
+      },
+      show: function (sport, namePart) {
+        const slides = standingsSlides().filter(function (slide) { return !sport || slide.sport === sport; });
+        const needle = String(namePart || "").toLowerCase();
+        const item = needle
+          ? slides.find(function (slide) {
+            return slide.board.kind === needle || String(slide.board.name || "").toLowerCase().indexOf(needle) >= 0;
+          })
+          : slides[0];
+        if (!item) return "";
+        state.currentGameId = item.id;
+        if (!state.paused) setPaused(true);
+        showResolvedSpotlight(0);
+        return item.id;
+      }
+    };
     renderSportTabs();
     updateBrand();
     document.body.classList.toggle("week-hidden", !enabledSportIds().includes("cfb"));
