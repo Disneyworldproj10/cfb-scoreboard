@@ -97,6 +97,31 @@
     return headshotValue(athlete.headshot);
   }
 
+  // ESPN scoreboard headshots are /i/headshots/.../players/full/. Thumbnails and
+  // ?w= query strings are rewritten to that full file, then sized with combiner.
+  function canonicalHeadshotPath(url) {
+    var s = String(url || "").trim();
+    var m = s.match(/\/i\/headshots\/[a-z0-9-]+\/players\/[^/?#]+\/\d+\.(?:png|jpg|jpeg)/i);
+    if (!m) return "";
+    return m[0].replace(/\/players\/(?!full\/)[^/]+\//i, "/players/full/");
+  }
+
+  function combinerHeadshot(url, cssW, cssH, dpr) {
+    var path = canonicalHeadshotPath(url);
+    if (!path) return String(url || "").trim();
+    var scale = Number(dpr);
+    if (!isFinite(scale) || scale < 1) scale = 1;
+    if (scale > 3) scale = 3;
+    var w = Math.ceil((Number(cssW) > 0 ? Number(cssW) : 240) * scale);
+    var h = Math.ceil((Number(cssH) > 0 ? Number(cssH) : 320) * scale);
+    w = Math.max(160, Math.min(1400, Math.round(w / 32) * 32));
+    h = Math.max(160, Math.min(1600, Math.round(h / 32) * 32));
+    // The combiner rejects very wide or very tall boxes.
+    if (w / h < 0.75) w = Math.max(160, Math.round((h * 0.75) / 32) * 32);
+    if (w / h > 2.5) h = Math.max(160, Math.round((w / 2.5) / 32) * 32);
+    return "https://a.espncdn.com/combiner/i?img=" + encodeURIComponent(path) + "&w=" + w + "&h=" + h;
+  }
+
   function headshotValue(hs) {
     if (typeof hs === "string") return hs.trim();
     if (Array.isArray(hs)) {
@@ -400,7 +425,10 @@
     var shotClass = "leader-shot";
     var img = "";
     if (headshot) {
-      img = "<img class=\"leader-shot-img\" alt=\"\" draggable=\"false\" decoding=\"async\" referrerpolicy=\"no-referrer\" src=\"" + escapeHtml(headshot) + "\"" +
+      var path = canonicalHeadshotPath(headshot);
+      var src = path ? combinerHeadshot(headshot, 320, 416, 2) : headshot;
+      img = "<img class=\"leader-shot-img\" alt=\"\" draggable=\"false\" decoding=\"async\" referrerpolicy=\"no-referrer\" src=\"" + escapeHtml(src) + "\"" +
+        (path ? " data-headshot-path=\"" + escapeHtml(path) + "\"" : "") +
         (logo ? " data-fallback-src=\"" + escapeHtml(logo) + "\"" : "") + ">";
     } else if (logo) {
       shotClass += " is-logo-only";
@@ -463,6 +491,8 @@
     shouldFetchSummary: shouldFetchSummary,
     summaryDelay: summaryDelay,
     headshotUrl: headshotUrl,
+    canonicalHeadshotPath: canonicalHeadshotPath,
+    combinerHeadshot: combinerHeadshot,
     fromScoreboard: fromScoreboard,
     fromSummary: fromSummary,
     displayLeaders: displayLeaders,

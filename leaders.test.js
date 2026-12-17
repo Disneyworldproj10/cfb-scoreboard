@@ -133,7 +133,8 @@ test("missing and odd headshots fall back to the team logo without breaking", ()
 
   const broken = Leaders.renderLeadersHtml([rows[2]], "card");
   assert.match(broken, /class="card-leaders is-game"/);
-  assert.match(broken, /src="https:\/\/a\.espncdn\.com\/i\/headshots\/nfl\/players\/full\/1\.png"/);
+  assert.match(broken, /data-headshot-path="\/i\/headshots\/nfl\/players\/full\/1\.png"/);
+  assert.match(broken, /src="https:\/\/a\.espncdn\.com\/combiner\/i\?img=%2Fi%2Fheadshots%2Fnfl%2Fplayers%2Ffull%2F1\.png&amp;w=\d+&amp;h=\d+"/);
   assert.match(broken, new RegExp("data-fallback-src=\"" + rows[2].logo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\""));
 
   const neither = Leaders.renderLeadersHtml([{
@@ -250,6 +251,17 @@ test("rendered leader text is escaped", () => {
   assert.match(html, /style="--leader-accent:#ffb000;--leader-wash:#ffb000"/);
   assert.match(html, /referrerpolicy="no-referrer"/);
   assert.match(html, /data-fallback-src="https:\/\/example.com\/logo.png"/);
+});
+
+test("headshot combiner requests the full file at display size times pixel density", () => {
+  const thumb = "https://a.espncdn.com/i/headshots/nfl/players/thumbnail/99.png?w=80&h=80";
+  assert.equal(Leaders.canonicalHeadshotPath(thumb), "/i/headshots/nfl/players/full/99.png");
+  const url = Leaders.combinerHeadshot(thumb, 150, 180, 3);
+  assert.match(url, /^https:\/\/a\.espncdn\.com\/combiner\/i\?img=%2Fi%2Fheadshots%2Fnfl%2Fplayers%2Ffull%2F99\.png&w=\d+&h=\d+$/);
+  const w = Number(url.match(/w=(\d+)/)[1]);
+  const h = Number(url.match(/h=(\d+)/)[1]);
+  assert.ok(w >= 150 * 3 - 32 && w <= 150 * 3 + 32);
+  assert.ok(h >= 180 * 3 - 32 && h <= 180 * 3 + 32);
 });
 
 test("summary fetch is throttled so a poll does not refetch every game", () => {
