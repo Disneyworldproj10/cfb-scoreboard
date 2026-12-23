@@ -17,11 +17,12 @@ Direct ESPN fetches work in the browser (`Access-Control-Allow-Origin: *`). A `p
 
 ## Features
 
-- Settings (gear): turn on NCAA Football, NCAA Men's Basketball, the NFL, the NBA, NASCAR Cup, and/or Formula 1, in that order. Preferences persist in `localStorage`.
+- Settings (gear): turn on NCAA Football, NCAA Men's Basketball, the NFL, the NBA, NASCAR Cup, and/or Formula 1, in that order. Preferences persist in `localStorage`. Stocks, crypto, and a Finnhub key are saved the same way.
 - NCAA filters: AP Top 25, conference multi-select (from ESPN standings), and searchable favorite teams. Default for football is ACC + Top 25, so the board matches the previous ACC/Top 25 view.
 - NFL filters: All games, conference (AFC/NFC) and division multi-select, and favorite teams. NBA uses All games and favorite teams. NCAA men's basketball has its own AP Top 25 filter, conferences, and favorite teams. A ranked team shows its rank in gold.
 - NASCAR Cup uses the ESPN `racing/nascar-premier` scoreboard. Formula 1 uses `racing/f1`, then Jolpi (`api.jolpi.ca/ergast/f1`) if ESPN lists no race. A race shows the name and track, an upcoming date and time in the viewer's local zone, a live lap with the top 5, or a final winner and podium. The off-season shows the next race or the last result. Racing does not show stat-leader cards.
 - Pi Scoreboard: a saved address (default `192.168.1.139:8080`) and an **Open Pi Remote** button that navigates to `http://<address>/?from=app`. A quiet connected / not-reachable badge checks `/api/ping` and stays silent if the browser blocks it.
+- Stocks and crypto: Settings can follow up to 10 stocks and up to 5 cryptocurrencies. Stock quotes come from Finnhub (`c`, `d`, `dp`). Each person pastes their own Finnhub key in Settings; the key is stored only in that browser and is not part of the published site. Crypto quotes come from Coinbase’s public stats API and need no key. Followed symbols appear on a markets slide, in grid view, and on the ticker, with green up and red down.
 - A game appears if it matches any selected filter for an enabled sport.
 - Tabs: All, plus one tab per enabled sport with live counts.
 - Only enabled sports are fetched (every 10 seconds). Games merge into one rotation with a small sport tag (CFB, CBB, NFL, NBA, NASCAR, F1) on the status line.
