@@ -3155,6 +3155,173 @@
     body.week-hidden #week-select { display: none; }
     .spot-sport-tag { display: none; }
 
+    /* Followed stocks and crypto */
+    .markets-card { grid-column: 1 / -1; }
+    .mk-limit {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: #00ff44;
+      margin: 8px 0 4px;
+      line-height: 1.5;
+    }
+    .mk-limit.is-full { color: #ffb000; }
+    #mk-key, #mk-stock-search {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      padding: 8px 10px;
+      background: #111;
+      border: 1px solid #333;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    #mk-key { color: #ffb000; font-family: "VT323", monospace; font-size: 22px; }
+    .mk-stock-results {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      max-height: 180px;
+      overflow: auto;
+      border: 1px solid #222;
+      background: #0a0a0a;
+    }
+    .mk-stock-results[hidden] { display: none; }
+    .mk-stock-results li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 17px;
+    }
+    .mk-stock-results li:hover, .mk-stock-results li:focus { background: #1a1a1a; outline: none; }
+    .mk-stock-results .mk-add-sym { color: #00ff44; }
+    .mk-popular { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mk-popular button, .mk-crypto-grid button {
+      min-height: 36px;
+      padding: 4px 8px;
+      border: 1px solid #333;
+      background: #111;
+      color: #ccc;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .mk-popular button.is-on, .mk-crypto-grid button.is-on {
+      border-color: #00ff44;
+      color: #00ff44;
+      background: #042a10;
+    }
+    .mk-popular button:disabled, .mk-crypto-grid button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .mk-crypto-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    body.led .markets-screen {
+      position: relative;
+      flex: 1 1 0;
+      align-self: stretch;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #000;
+      color: #f3f3f3;
+      font-family: "VT323", monospace;
+      z-index: 1;
+    }
+    .spotlight-stage > .markets-screen.spot-incoming,
+    .spotlight-stage > .markets-screen.spot-pending {
+      position: absolute;
+      inset: 0;
+    }
+    body.led .spotlight-shell:has(.markets-screen) > .led-grid { opacity: 0.18; }
+    body.led .mk-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 8px 10px 6px;
+      background: var(--status-band, #0b1a3a);
+      border-bottom: 1px solid var(--status-band-edge, #2a4a78);
+    }
+    body.led .mk-tag {
+      color: var(--led-cyan, #3ecbff);
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+    body.led .mk-title {
+      color: var(--led-amber, #ffb000);
+      font-size: clamp(22px, 5vw, 36px);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    body.led .mk-count { margin-left: auto; color: #8ea0b8; font-size: 20px; }
+    .mk-labels, .mk-row {
+      display: grid;
+      grid-template-columns: minmax(3.2em, 0.8fr) minmax(0, 1.3fr) minmax(4.5em, 1fr) minmax(3.4em, 0.8fr) minmax(3.6em, 0.8fr);
+      gap: 6px;
+      align-items: center;
+      padding: 0 10px;
+      min-width: 0;
+    }
+    .mk-labels {
+      color: #8ea0b8;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      padding-top: 6px;
+      padding-bottom: 4px;
+    }
+    body.led .mk-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+    }
+    .mk-row {
+      font-size: clamp(18px, 4.4vw, 28px);
+      line-height: 1.15;
+      min-height: 32px;
+      font-variant-numeric: tabular-nums;
+    }
+    body.led .markets-screen .mk-row { flex: 1 1 0; }
+    .mk-row:nth-child(odd) { background: #0c0c0c; }
+    .mk-row:nth-child(even) { background: #121212; }
+    .mk-sym { color: #fff; }
+    .mk-name { color: #c5d0de; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mk-price, .mk-chg, .mk-pct { text-align: right; }
+    .mk-row.is-up .mk-chg, .mk-row.is-up .mk-pct, .mk-row.is-up .mk-price { color: #00ff55; }
+    .mk-row.is-down .mk-chg, .mk-row.is-down .mk-pct, .mk-row.is-down .mk-price { color: #ff2a2a; }
+    .mk-row.is-flat .mk-price { color: #ffb000; }
+    .mk-note {
+      margin: 6px 10px 8px;
+      color: #ffb000;
+      font-size: 16px;
+    }
+    .markets-grid { margin-bottom: 22px; }
+    body.led.view-grid .markets-grid { padding-top: 8px; }
+    .mk-grid-card {
+      border: 1px solid #222;
+      background: #000;
+      font-family: "VT323", monospace;
+      color: #f3f3f3;
+      padding-bottom: 6px;
+    }
+    @media (max-width: 520px) {
+      .mk-labels, .mk-row {
+        grid-template-columns: minmax(3em, 0.9fr) minmax(4.2em, 1fr) minmax(3.2em, 0.8fr) minmax(3.4em, 0.8fr);
+      }
+      .mk-labels span:nth-child(2),
+      .mk-row .mk-name { display: none; }
+    }
+
     /* Viewport layout: body[data-led-layout] + CSS variables from applyLedLayout() */
 
 
@@ -3308,6 +3475,7 @@
   <script src="winprob.js"></script>
   <script src="odds.js"></script>
   <script src="standings.js"></script>
+  <script src="markets.js"></script>
   <script>
     const ESPN_ORIGIN = "https://site.api.espn.com/apis/site/v2/sports";
     const ACC_CONFERENCE_ID = "1";
@@ -3513,6 +3681,11 @@
       standingsAt: 0,
       standingsKey: "",
       piHost: normalizePiHost(savedPrefs.piHost),
+      markets: (window.MarketWatch ? MarketWatch.normalizePrefs(savedPrefs.markets) : { enabled: true, stocks: [], crypto: [], finnhubKey: "" }),
+      marketQuotes: [],
+      marketStatus: { loading: false, error: "" },
+      marketStockAt: 0,
+      marketCryptoAt: 0,
     };
 
     function loadPrefs() {
@@ -3535,6 +3708,7 @@
           oddsOn: state.oddsOn,
           rankingsOn: state.rankingsOn,
           piHost: state.piHost,
+          markets: state.markets,
         }));
       } catch {}
     }
@@ -6366,9 +6540,19 @@
     function isStandingsSlide(item) {
       return !!(item && item._kind === "standings");
     }
+    function marketsSlideEnabled() {
+      return !!(window.MarketWatch && MarketWatch.hasFollows(state.markets));
+    }
+    function marketsSlideItem() {
+      return { _kind: "markets", id: MarketWatch.MARKETS_SLIDE_ID };
+    }
+    function isMarketsSlide(item) {
+      return !!(item && (item._kind === "markets" || item === MarketWatch.MARKETS_SLIDE_ID || (item && item.id === (window.MarketWatch && MarketWatch.MARKETS_SLIDE_ID))));
+    }
     function rotateItemId(item) {
       if (isMessageSlide(item)) return MESSAGE_SLIDE_ID;
       if (isStandingsSlide(item)) return item.id;
+      if (isMarketsSlide(item)) return MarketWatch.MARKETS_SLIDE_ID;
       return gameId(item);
     }
     function rankingsSportIds() {
@@ -6422,6 +6606,7 @@
         group.games.forEach((game) => items.push(game));
         group.slides.forEach((slide) => items.push(slide));
       });
+      if (marketsSlideEnabled()) items.push(marketsSlideItem());
       if (messageSlideEnabled()) items.push(messageSlideItem());
       return items;
     }
@@ -7614,9 +7799,27 @@
       stopMessageScroll();
       mountStageChild(parseHtmlNode(html), animDir);
     }
+    function marketsHtml() {
+      if (!window.MarketWatch) return "";
+      return MarketWatch.renderSlide(state.markets, state.marketQuotes, state.marketStatus);
+    }
+    function paintMarketsSlide(animDir) {
+      const html = marketsHtml();
+      const existing = stageEl.querySelector(".markets-screen:not(.spot-pending)");
+      const same = existing && existing.getAttribute("data-id") === MarketWatch.MARKETS_SLIDE_ID && !animDir;
+      if (same) {
+        const next = parseHtmlNode(html);
+        if (!next) return;
+        if (existing.textContent !== next.textContent) existing.replaceWith(next);
+        return;
+      }
+      stopMessageScroll();
+      mountStageChild(parseHtmlNode(html), animDir);
+    }
     function paintRotateItem(item, animDir) {
       if (isMessageSlide(item)) paintMessageSlide(animDir);
       else if (isStandingsSlide(item)) paintStandingsSlide(item, animDir);
+      else if (isMarketsSlide(item)) paintMarketsSlide(animDir);
       else {
         stopMessageScroll();
         paintSpotlight(item, animDir);
@@ -7667,6 +7870,10 @@
         const currentEl = stageEl.querySelector(".standings-screen");
         const same = currentEl && currentEl.getAttribute("data-id") === item.id;
         paintStandingsSlide(item, same ? 0 : animDir);
+      } else if (isMarketsSlide(item)) {
+        const currentEl = stageEl.querySelector(".markets-screen");
+        const same = currentEl && currentEl.getAttribute("data-id") === MarketWatch.MARKETS_SLIDE_ID;
+        paintMarketsSlide(same ? 0 : animDir);
       } else {
         stopMessageScroll();
         const currentEl = stageEl.querySelector(".spot");
@@ -7695,23 +7902,28 @@
     function renderGrid() {
       const games = filteredGames();
       if (state.error && !state.events.length) {
-        gridView.innerHTML =
+        const marketsHtmlErr = (marketsSlideEnabled() && window.MarketWatch)
+          ? MarketWatch.renderGrid(state.markets, state.marketQuotes, state.marketStatus)
+          : "";
+        gridView.innerHTML = marketsHtmlErr +
           '<div class="msg error"><h2>Couldn’t load scores</h2><p>' +
           escapeHtml(state.error) +
           '</p><button type="button" id="retry-btn">Try again</button></div>';
         document.getElementById("retry-btn")?.addEventListener("click", () => load(true));
         return;
       }
+      const marketsHtml = (marketsSlideEnabled() && window.MarketWatch)
+        ? MarketWatch.renderGrid(state.markets, state.marketQuotes, state.marketStatus)
+        : "";
       if (!games.length) {
-        gridView.innerHTML =
-          noGamesBoardHtml();
+        gridView.innerHTML = marketsHtml + noGamesBoardHtml();
         paintLedTreeAfterLayout(gridView);
         return;
       }
       const groups = { live: [], final: [], upcoming: [] };
       for (const ev of games) groups[statusBucket(ev)].push(ev);
       const titles = { live: "Live", final: "Final", upcoming: "Upcoming" };
-      let html = "";
+      let html = marketsHtml;
       for (const key of ["live", "final", "upcoming"]) {
         const list = groups[key];
         if (!list.length) continue;
@@ -7788,6 +8000,9 @@
       const runs = [];
       if (!games.length) runs.push({ t: "  NO GAMES  ", c: "#ffb000" });
       else games.forEach((g) => { runs.push.apply(runs, tickerRunsFor(g)); });
+      if (marketsSlideEnabled() && window.MarketWatch) {
+        runs.push.apply(runs, MarketWatch.tickerRuns(state.markets, state.marketQuotes));
+      }
       const sig = JSON.stringify(runs);
       if (sig !== tickerAnim.sig) {
         tickerAnim.runs = runs;
@@ -7827,7 +8042,7 @@
     function render() {
       updateCounts();
       updateTicker();
-      if (state.error && !state.events.length && !messageSlideEnabled() && !standingsSlides().length) {
+      if (state.error && !state.events.length && !messageSlideEnabled() && !standingsSlides().length && !marketsSlideEnabled()) {
         stopRotate();
         const errHtml =
           '<div class="msg error"><h2>Couldn’t load scores</h2><p>' +
@@ -7882,8 +8097,10 @@
       }
       try {
         const standingsPromise = refreshStandings(false);
+        const marketsPromise = refreshMarkets(false);
         const data = await fetchScoreboard();
         await standingsPromise;
+        await marketsPromise;
         const incoming = data.events || [];
         const alerts = state.alertsOn
           ? detectScoreAlerts(state.scoreSnap, incoming, state.filter)
@@ -8362,12 +8579,13 @@
 
     function renderSettings() {
       if (!settingsBody) return;
-      settingsBody.innerHTML = displayCardHtml() + winProbCardHtml() + rankingsCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
+      settingsBody.innerHTML = displayCardHtml() + winProbCardHtml() + rankingsCardHtml() + marketsCardHtml() + SPORT_ORDER.map((id) => sportCardHtml(id)).join("") + piCardHtml() + messageCardHtml();
       bindSettings();
       bindMessageSettings();
       bindDisplaySettings();
       bindWinProbSettings();
       bindRankingsSettings();
+      bindMarketsSettings();
       bindPiSettings();
     }
 
@@ -8443,6 +8661,297 @@
       state.standingsBoards = next;
       state.standingsKey = key;
       state.standingsAt = Date.now();
+    }
+
+    function marketsCardHtml() {
+      if (!window.MarketWatch) return "";
+      const prefs = MarketWatch.normalizePrefs(state.markets);
+      const on = prefs.enabled ? " is-on" : "";
+      const stockFull = prefs.stocks.length >= MarketWatch.STOCK_LIMIT;
+      const cryptoFull = prefs.crypto.length >= MarketWatch.CRYPTO_LIMIT;
+      const countClass = (stockFull || cryptoFull) ? "mk-limit is-full" : "mk-limit";
+      const stockChips = prefs.stocks.map((sym) =>
+        '<span class="fav-chip" data-mk-stock="' + escapeHtml(sym) + '">' + escapeHtml(sym) +
+        '<button type="button" data-mk-unstock="' + escapeHtml(sym) + '" aria-label="Remove ' + escapeHtml(sym) + '">×</button></span>'
+      ).join("");
+      const popular = MarketWatch.POPULAR_STOCKS.slice(0, 12).map((row) => {
+        const followed = prefs.stocks.indexOf(row.symbol) >= 0;
+        return '<button type="button" data-mk-add-stock="' + escapeHtml(row.symbol) + '"' +
+          (followed ? ' class="is-on"' : "") +
+          ((!followed && stockFull) ? " disabled" : "") + ">" + escapeHtml(row.symbol) + "</button>";
+      }).join("");
+      const coins = MarketWatch.CRYPTO_CATALOG.map((coin) => {
+        const followed = prefs.crypto.indexOf(coin.id) >= 0;
+        return '<button type="button" data-mk-crypto="' + escapeHtml(coin.id) + '"' +
+          (followed ? ' class="is-on"' : "") +
+          ((!followed && cryptoFull) ? " disabled" : "") + ">" + escapeHtml(coin.id) + "</button>";
+      }).join("");
+      return '<section class="sport-card markets-card' + on + '">' +
+        '<div class="sport-card-head"><h3>STOCKS &amp; CRYPTO</h3>' +
+        '<label class="led-toggle"><input type="checkbox" id="markets-enabled" aria-label="Stocks and crypto"' + (prefs.enabled ? " checked" : "") + '><span></span></label></div>' +
+        '<div class="sport-filters">' +
+          '<p class="' + countClass + '" id="mk-count">' + escapeHtml(MarketWatch.settingsCountText(prefs)) + "</p>" +
+          '<p class="settings-hint">Follow up to 10 stocks and up to 5 cryptocurrencies. The limit is 10 stocks. Choices stay on this device.</p>' +
+          '<div class="filt-label">FINNHUB KEY</div>' +
+          '<input id="mk-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Finnhub key" value="' + escapeHtml(prefs.finnhubKey) + '" aria-label="Finnhub API key">' +
+          '<p class="settings-hint">Stock quotes use Finnhub. Enter your own key from finnhub.io. It is saved only in this browser and is never published with the site. Crypto prices come from Coinbase and do not need a key.</p>' +
+          '<div class="filt-label">STOCKS</div>' +
+          '<input id="mk-stock-search" class="fav-search" type="search" autocomplete="off" placeholder="Search or enter a symbol, e.g. AAPL" aria-label="Search stocks">' +
+          '<ul class="mk-stock-results" id="mk-stock-results" hidden></ul>' +
+          '<div class="fav-selected" id="mk-stock-selected">' + stockChips + "</div>" +
+          '<div class="filt-label">POPULAR STOCKS</div>' +
+          '<div class="mk-popular">' + popular + "</div>" +
+          '<div class="filt-label">CRYPTO · UP TO 5</div>' +
+          '<div class="mk-crypto-grid">' + coins + "</div>" +
+        "</div></section>";
+    }
+
+    function applyMarketsPrefs() {
+      state.markets = MarketWatch.normalizePrefs(state.markets);
+      savePrefs();
+      if (!marketsSlideEnabled() && window.MarketWatch && state.currentGameId === MarketWatch.MARKETS_SLIDE_ID) {
+        state.currentGameId = null;
+      }
+      refreshMarkets(true).then(() => {
+        if (state.view === "rotate" && !state.alertActive) {
+          showResolvedSpotlight(0);
+          if (!state.paused && !state.rotateTimer && rotateItems().length) scheduleRotate();
+        } else if (state.view === "grid") {
+          renderGrid();
+        }
+        updateTicker();
+      });
+    }
+
+    function paintMarketsIfVisible() {
+      updateTicker();
+      if (state.alertActive) return;
+      if (state.view === "grid") {
+        renderGrid();
+        return;
+      }
+      const item = rotateItems().find((it) => rotateItemId(it) === String(state.currentGameId));
+      if (item && isMarketsSlide(item)) paintMarketsSlide(0);
+    }
+
+    async function fetchMarketJson(url) {
+      const res = await fetch(url);
+      if (res.status === 401 || res.status === 403) throw new Error("Finnhub key was rejected");
+      if (res.status === 429) throw new Error("Price feed rate limit");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    async function refreshMarkets(force) {
+      if (!window.MarketWatch || !marketsSlideEnabled()) {
+        state.marketQuotes = [];
+        state.marketStatus = { loading: false, error: "" };
+        return;
+      }
+      const prefs = MarketWatch.normalizePrefs(state.markets);
+      const now = Date.now();
+      const needStocks = prefs.stocks.length && (force || !state.marketStockAt || (now - state.marketStockAt) >= MarketWatch.STOCK_REFRESH_MS);
+      const needCrypto = prefs.crypto.length && (force || !state.marketCryptoAt || (now - state.marketCryptoAt) >= MarketWatch.CRYPTO_REFRESH_MS);
+      if (!needStocks && !needCrypto) return;
+      state.marketStatus = { loading: true, error: "" };
+      const next = {};
+      (state.marketQuotes || []).forEach((q) => { next[q.kind + ":" + q.symbol] = q; });
+      try {
+        if (needStocks) {
+          if (!prefs.finnhubKey) {
+            prefs.stocks.forEach((sym) => {
+              next["stock:" + sym] = Object.assign(MarketWatch.emptyQuote(sym, "stock"), { pending: false, error: "Needs key" });
+            });
+          } else {
+            for (let i = 0; i < prefs.stocks.length; i++) {
+              const sym = prefs.stocks[i];
+              try {
+                const data = await fetchMarketJson(MarketWatch.finnhubQuoteUrl(sym, prefs.finnhubKey));
+                next["stock:" + sym] = MarketWatch.parseFinnhubQuote(sym, data);
+              } catch (err) {
+                const msg = (err && err.message) ? err.message : "Quote failed";
+                const cors = /Failed to fetch|NetworkError|Load failed/i.test(msg);
+                next["stock:" + sym] = Object.assign(MarketWatch.emptyQuote(sym, "stock"), {
+                  pending: false,
+                  error: cors ? "Browser blocked Finnhub" : msg
+                });
+                if (/rate limit/i.test(msg)) break;
+              }
+            }
+          }
+          state.marketStockAt = Date.now();
+        }
+        if (needCrypto) {
+          await Promise.all(prefs.crypto.map(async (id) => {
+            try {
+              const data = await fetchMarketJson(MarketWatch.coinbaseStatsUrl(id));
+              next["crypto:" + id] = MarketWatch.parseCoinbaseStats(id, data);
+            } catch (err) {
+              next["crypto:" + id] = Object.assign(MarketWatch.emptyQuote(id, "crypto"), {
+                pending: false,
+                error: "Quote failed"
+              });
+            }
+          }));
+          state.marketCryptoAt = Date.now();
+        }
+        const quotes = [];
+        prefs.stocks.forEach((sym) => quotes.push(next["stock:" + sym] || MarketWatch.emptyQuote(sym, "stock")));
+        prefs.crypto.forEach((id) => {
+          const coin = MarketWatch.cryptoById(id);
+          quotes.push(next["crypto:" + id] || MarketWatch.emptyQuote(id, "crypto", coin ? coin.name : id));
+        });
+        state.marketQuotes = quotes;
+        const stockErr = quotes.find((q) => q.kind === "stock" && q.error && q.error !== "Needs key");
+        state.marketStatus = {
+          loading: false,
+          error: stockErr ? stockErr.error : ""
+        };
+      } catch (err) {
+        state.marketStatus = { loading: false, error: (err && err.message) || "Market update failed" };
+      }
+      paintMarketsIfVisible();
+    }
+
+    function renderStockSearchResults(rows) {
+      const box = document.getElementById("mk-stock-results");
+      if (!box) return;
+      if (!rows.length) {
+        box.hidden = true;
+        box.innerHTML = "";
+        return;
+      }
+      const full = (state.markets.stocks || []).length >= MarketWatch.STOCK_LIMIT;
+      box.hidden = false;
+      box.innerHTML = rows.map((row) =>
+        '<li tabindex="0" data-mk-pick-stock="' + escapeHtml(row.symbol) + '"' + (full ? ' aria-disabled="true"' : "") + ">" +
+        '<span><span class="mk-add-sym">' + escapeHtml(row.symbol) + "</span> " + escapeHtml(row.name || "") + "</span>" +
+        "<span>" + (full ? "Limit 10" : "Add") + "</span></li>"
+      ).join("");
+    }
+
+    function bindMarketsSettings() {
+      if (!window.MarketWatch) return;
+      const enabled = document.getElementById("markets-enabled");
+      const key = document.getElementById("mk-key");
+      const search = document.getElementById("mk-stock-search");
+      if (enabled) {
+        enabled.addEventListener("change", () => {
+          state.markets.enabled = !!enabled.checked;
+          const card = settingsBody.querySelector(".markets-card");
+          if (card) card.classList.toggle("is-on", state.markets.enabled);
+          applyMarketsPrefs();
+        });
+      }
+      if (key) {
+        key.addEventListener("change", () => {
+          state.markets.finnhubKey = String(key.value || "").trim();
+          applyMarketsPrefs();
+        });
+      }
+      settingsBody.querySelectorAll("[data-mk-unstock]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.markets = MarketWatch.removeStock(state.markets, btn.getAttribute("data-mk-unstock"));
+          renderSettings();
+          applyMarketsPrefs();
+        });
+      });
+      settingsBody.querySelectorAll("[data-mk-add-stock]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const result = MarketWatch.addStock(state.markets, btn.getAttribute("data-mk-add-stock"));
+          state.markets = result.prefs;
+          if (!result.ok && result.reason === "limit") {
+            const count = document.getElementById("mk-count");
+            if (count) count.textContent = "10 of 10 stocks · remove one to add another";
+            return;
+          }
+          renderSettings();
+          applyMarketsPrefs();
+        });
+      });
+      settingsBody.querySelectorAll("[data-mk-crypto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-mk-crypto");
+          const prefs = MarketWatch.normalizePrefs(state.markets);
+          if (prefs.crypto.indexOf(id) >= 0) state.markets = MarketWatch.removeCrypto(prefs, id);
+          else {
+            const result = MarketWatch.addCrypto(prefs, id);
+            state.markets = result.prefs;
+            if (!result.ok && result.reason === "limit") {
+              const count = document.getElementById("mk-count");
+              if (count) count.textContent = MarketWatch.settingsCountText(prefs) + " · crypto limit is 5";
+              return;
+            }
+          }
+          renderSettings();
+          applyMarketsPrefs();
+        });
+      });
+      if (!search) return;
+      let searchTimer = null;
+      let searchGen = 0;
+      const runSearch = () => {
+        const q = String(search.value || "").trim();
+        const local = MarketWatch.localStockMatches(q);
+        const typed = MarketWatch.normalizeStockSymbol(q);
+        const rows = local.slice();
+        const looksLikeTicker = /^[A-Za-z][A-Za-z0-9.]{0,5}$/.test(q);
+        const nameHit = rows.some((r) => String(r.name || "").toUpperCase().indexOf(q.toUpperCase()) >= 0);
+        if (looksLikeTicker && typed && !nameHit && !rows.some((r) => r.symbol === typed)) {
+          rows.unshift({ symbol: typed, name: "Add symbol" });
+        }
+        renderStockSearchResults(rows);
+        const token = MarketWatch.normalizePrefs(state.markets).finnhubKey;
+        if (!q || !token) return;
+        const gen = ++searchGen;
+        fetchMarketJson(MarketWatch.finnhubSearchUrl(q, token)).then((data) => {
+          if (gen !== searchGen) return;
+          const remote = MarketWatch.parseSearchResults(data);
+          const merged = [];
+          const seen = {};
+          remote.concat(rows).forEach((row) => {
+            if (!row || seen[row.symbol]) return;
+            seen[row.symbol] = true;
+            merged.push(row);
+          });
+          renderStockSearchResults(merged.slice(0, 8));
+        }).catch(() => {});
+      };
+      search.addEventListener("input", () => {
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(runSearch, 180);
+      });
+      search.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const typed = MarketWatch.normalizeStockSymbol(search.value);
+        if (!typed) return;
+        const result = MarketWatch.addStock(state.markets, typed);
+        state.markets = result.prefs;
+        if (!result.ok && result.reason === "limit") {
+          const count = document.getElementById("mk-count");
+          if (count) count.textContent = "10 of 10 stocks · remove one to add another";
+          return;
+        }
+        renderSettings();
+        applyMarketsPrefs();
+      });
+      const results = document.getElementById("mk-stock-results");
+      if (results) {
+        results.addEventListener("click", (e) => {
+          const li = e.target.closest("[data-mk-pick-stock]");
+          if (!li) return;
+          const result = MarketWatch.addStock(state.markets, li.getAttribute("data-mk-pick-stock"));
+          state.markets = result.prefs;
+          if (!result.ok && result.reason === "limit") {
+            const count = document.getElementById("mk-count");
+            if (count) count.textContent = "10 of 10 stocks · remove one to add another";
+            return;
+          }
+          renderSettings();
+          applyMarketsPrefs();
+        });
+      }
     }
 
     function messageCardHtml() {
@@ -8734,6 +9243,24 @@
     settingsOverlay.addEventListener("click", (e) => { if (e.target === settingsOverlay) closeSettings(); });
 
     loadCatalogCache();
+    window.__cfbMarkets = {
+      prefs: function () { return MarketWatch.normalizePrefs(state.markets); },
+      quotes: function () { return (state.marketQuotes || []).slice(); },
+      setPrefs: function (next) {
+        state.markets = MarketWatch.normalizePrefs(next);
+        savePrefs();
+        return state.markets;
+      },
+      refresh: function () { return refreshMarkets(true); },
+      show: function () {
+        if (!marketsSlideEnabled()) return "";
+        state.currentGameId = MarketWatch.MARKETS_SLIDE_ID;
+        if (!state.paused) setPaused(true);
+        if (state.view !== "rotate") setView("rotate");
+        showResolvedSpotlight(0);
+        return MarketWatch.MARKETS_SLIDE_ID;
+      }
+    };
     window.__cfbStandings = {
       setEnabled: function (on) { setRankingsEnabled(!!on); return state.rankingsOn !== false; },
       enabled: function () { return state.rankingsOn !== false; },
